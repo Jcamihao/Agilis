@@ -1,6 +1,8 @@
 # Handoff do Agilis
 
-Atualizado em 2026-11-26, depois das fases F1–F10 do plano `docs/plan-fases-2026-11.md` (v3.11.0–v3.15.2, tudo commitado na `master` local e nada publicado). O conteúdo funcional de antes vem da sessão de 2026-11-07/16. Onde algo foi só presumido ou lido de memória de sessões anteriores, o texto diz isso.
+Última atualização: 2026-11-26. Escrito para quem nunca viu o projeto. Onde algo foi só presumido ou lido de sessões anteriores, o texto diz isso.
+
+**Ponto de retomada imediato (2026-11-26, F1–F10 NA MASTER E NO REMOTO — v3.15.2):** o código das fases F1–F10 do plano `docs/plan-fases-2026-11.md` (v3.11.0 a v3.15.2 mais os docs da F10) está commitado, e `master` local = `origin/master` = `62609b8` (conferido com `git ls-remote` em 2026-11-26; esta sessão não fez push). A produção está na **3.10.4** (deploy verificado em 2026-11-16); não reconferi a produção, então não afirmo que a 3.15.2 esteja no ar. O próximo passo técnico é o deploy, só sob pedido explícito do dono: ele aplica 4 migrations (`20261125000001_remove_automations`, `20261125000002_password_reset`, `20261125000003_ai_usage_logs`, `20261125000004_deadline_conflict_insight`) e depende das chaves `RESEND_API_KEY` e `SELAH_IA_API_KEY`. Há trabalho de **outro agente** não commitado na árvore (`backend/prisma/schema.prisma` modificado e `backend/src/telemetry/` novo, conferido em 2026-11-26): não é desta sessão, não commitar sem saber do que se trata. O próximo passo comercial é a lista de 40 prospects (seção 5).
 
 ## 1. Projeto
 
@@ -8,13 +10,28 @@ O Agilis é um SaaS B2B multiempresa para equipes brasileiras acompanharem proje
 
 ## 2. Repositório
 
-- Caminho local: `/home/caminhao/coding/codeStage/Agilis`. Remoto: `git@github.com:Jcamihao/Agilis.git`. Branch: `master`.
-- Convenção: Conventional Commits com a versão no assunto, por exemplo `feat!: remover Auditoria (v3.7.0)`. A versão sobe em `package.json` da raiz a cada commit (semver) e o `README.md` ganha uma linha no changelog. Os `package.json` de `backend/` e `frontend/` têm versões próprias e não são usados como versão do produto.
+- Caminho local: `/home/caminhao/coding/codeStage/Agilis`.
+- Remoto: `git@github.com:Jcamihao/Agilis.git`.
+- Branch principal: `master`. Hoje ela também é a branch de integração (ver o fluxo abaixo).
+- **Estado do git (conferido em 2026-11-26 com `git ls-remote`, sem `git fetch`):** `master` local = `origin/master` = `62609b8`. O remoto tem 4 branches: `master`, `develop` (em `09cee0c`, o registro do deploy da v3.10.4; é ancestral da `master` e fica 11 commits atrás dela), `feature/docs-comerciais-sem-okr` e `fix/gitignore-graphify`. Não existe `develop` local. As tags locais terminam em `v2.7.0`: as versões 3.x não têm tag (conferido só nas tags locais).
+- **Branch de trabalho:** nenhuma. Os commits das fases F1–F10 foram direto na `master`. Quem começar uma sessão deve conferir `git branch --show-current` e `git status` contra este bloco.
+- **Fluxo de git do dono (o mesmo do Lumen):** antes de escrever código, criar `feat/<nome>` ou `fix/<nome>` a partir da `develop` atualizada e registrar aqui; mergear na `develop` com `--no-ff`; atualizar este handoff logo depois de cada merge; só mergear a `develop` na `master` (`--no-ff`) quando o dono pedir explicitamente. O Agilis ainda **não** segue esse fluxo (commits diretos na `master`, `develop` parada na 3.10.4). Adotá-lo é uma decisão aberta (seção 9); até lá, continuar commitando na `master` com caminhos explícitos, como foi feito.
+- Convenção de commit: Conventional Commits em português, com a versão no assunto, por exemplo `feat!: remover Auditoria (v3.7.0)`. A versão sobe em `package.json` da raiz a cada commit (semver) e o `README.md` ganha uma linha no changelog. Os `package.json` de `backend/` e `frontend/` têm versões próprias e não são a versão do produto.
 - Rodapé de commit: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
-- Versão atual: código **3.15.2** (fases F1–F9 do plano `docs/plan-fases-2026-11.md`); produção ainda na **3.10.4** (deploy de 2026-11-16, convite exclusivamente por Link / QR Code). `origin/master` está congelado em `f8c70c1`: tudo de `463884e` (v3.10.5) a `55c66bb` (v3.15.2) espera `git push origin master` + deploy — push é sob pedido explícito do dono. Migrations que o próximo deploy vai aplicar: `20261125000001_remove_automations` (apaga `automation_rules`/`automation_executions`), `20261125000002_password_reset`, `20261125000003_ai_usage_logs`, `20261125000004_deadline_conflict_insight`. A última migration da lista publicada na VPS é a `company_invites` (43 migrations no deploy de 2026-11-16).
-- Estado do git: `graphify-out/`, `frontend/graphify-out/`, `.claude/settings.json` e `CLAUDE.md` passaram para o `.gitignore` (commit `817099d`, já na `master`; são gerados ou específicos da máquina do dono). `.superpowers/` continua não versionado, porque guarda os contratos das fases; decisão aberta.
-- **Branch de trabalho:** nenhuma em andamento; `master` em `55c66bb` (v3.15.2) mais o commit de docs da F10 — nada disso publicado (`origin/master` em `f8c70c1`). As branches `fix/gitignore-graphify` e `feature/docs-comerciais-sem-okr` continuam local e no remoto (apagar só se o dono pedir). Quem começar uma sessão deve conferir `git branch --show-current` contra este bloco.
-- Regra do repositório compartilhado: outro agente commita e edita na mesma árvore. Nunca usar `--amend`, `reset`, `rebase`, `stash` ou `checkout` para desfazer; commitar com caminhos explícitos (`git add <arquivos>`), nunca `git add -A`.
+- Versão atual: código **3.15.2**; produção **3.10.4**. Migrations que o próximo deploy aplica: as 4 do ponto de retomada. A última migration da lista publicada na VPS é a `company_invites` (43 migrations no deploy de 2026-11-16).
+- `graphify-out/`, `frontend/graphify-out/`, `.claude/settings.json` e `CLAUDE.md` estão no `.gitignore` (commit `817099d`; são gerados ou específicos da máquina do dono). `.superpowers/` continua não versionado, porque guarda os contratos das fases; decisão aberta.
+- Regra do repositório compartilhado: outro agente commita e edita na mesma árvore. Nunca usar `--amend`, `reset`, `rebase`, `stash` ou `checkout` para desfazer; commitar com caminhos explícitos (`git add <arquivos>`), nunca `git add -A`. Se aparecer `index.lock`, esperar e tentar de novo.
+- Últimos commits relevantes:
+  - `62609b8` docs: alinhar docs e landing ao produto real v3.15.2 (F10).
+  - `55c66bb` chip da empresa ativa no topbar (v3.15.2).
+  - `c873135` buscas recentes no Ctrl+K (v3.15.1).
+  - `14b7f36` Workload com navegação de semana (v3.15.0).
+  - `d3b71cc` risco no Portfolio e insight de conflito de prazos (v3.14.0).
+  - `27abc70` projeto de exemplo no onboarding (v3.13.0).
+  - `4d69a15` medição de custo de IA por chamada (v3.12.1).
+  - `056ecd6` recuperação de senha (v3.12.0).
+  - `a09be86` remover Automações (v3.11.0).
+  - `09cee0c` registro do deploy da v3.10.4 em produção (é também o topo da `origin/develop`).
 
 ## 3. Stack
 
@@ -24,7 +41,7 @@ O Agilis é um SaaS B2B multiempresa para equipes brasileiras acompanharem proje
 - E-mail: Resend em produção; sem chave cai num adapter Noop. O adapter SMTP e o `nodemailer` foram removidos na v3.6.0.
 - Uploads: disco local do backend (`uploads/`), servidos em `/uploads`.
 
-## 4. Como rodar e verificar
+## 4. Como rodar, com armadilhas de ambiente
 
 Variáveis de ambiente (só nomes; modelo em `backend/.env.example`): `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `PORT`, `API_PREFIX`, `CORS_ORIGIN`, `TRUST_PROXY` (opcional, número de proxies confiáveis na frente do backend; vazio = `req.ip` é o do proxy), `REDIS_HOST`, `REDIS_PORT`, `SELAH_IA_BASE_URL`, `SELAH_IA_API_KEY`, `SELAH_IA_SOURCE_APP`, `SELAH_IA_TIMEOUT_MS`, `MAIL_FROM`, `RESEND_API_KEY`.
 
@@ -33,19 +50,19 @@ Variáveis de ambiente (só nomes; modelo em `backend/.env.example`): `DATABASE_
 - Números mais recentes que EU verifiquei (v3.10.1): **73 testes de backend passando** (13 suítes), build de back e front limpos, bundle inicial 382,84 kB (limite 600 kB). O aviso NG8107 do `DashboardComponent` no build é antigo e inofensivo.
 - Portas: neste computador `3000`, `3101` e `4200` são usadas por outros projetos/agentes (Hora H e o agente de responsividade roda `nest start --watch` do Agilis na `3101`). Para testar eu uso `3102` (backend) e `4399` (front estático com proxy de `/api`). Nunca derrubar processos que não subi; guardar o PID de cada um e matar só por ele. Nunca usar `pkill -f` nem `pgrep -f` (já derrubou o próprio shell duas vezes).
 - Docker no WSL: o `docker` do PATH falha; usar `/mnt/c/Program Files/Docker/Docker/resources/bin/docker.exe`. O Docker Desktop precisa estar ligado. Containers do Agilis: `agilis-postgres` e `agilis-redis` (ligados agora). Há também `agilis-n8n`, `agilis-uptime` e `agilis-ollama` parados, restos de infra antiga que não são usados.
-- Teste de UI real: Chrome do Puppeteer está em `/home/caminhao/codeStage/Lumen/frontend/node_modules` (usar com `--no-sandbox`). O scratchpad da sessão é apagado entre interrupções, então scripts de teste devem ser recriados. Armadilhas: rótulos em CSS `uppercase` fazem `innerText` vir em maiúsculas (comparar em minúsculas); a página de login do app é `/auth/login`; `networkidle0` nunca chega no dashboard (usar `domcontentloaded` e uma espera).
+- Teste de UI real: Chrome do Puppeteer está em `/home/caminhao/coding/codeStage/Lumen/frontend/node_modules` (usar com `--no-sandbox`). O scratchpad da sessão é apagado entre interrupções, então scripts de teste devem ser recriados. Armadilhas: rótulos em CSS `uppercase` fazem `innerText` vir em maiúsculas (comparar em minúsculas); a página de login do app é `/auth/login`; `networkidle0` nunca chega no dashboard (usar `domcontentloaded` e uma espera).
 - Banco de dev (`agilis_db`, no `agilis-postgres`): tem todas as migrations aplicadas, inclusive `20261107000001_company_invites`, e sem drift (verificado). Para testes com migrations do zero, criar banco descartável no mesmo container (`create database x`, `prisma migrate deploy`, `drop database x`).
 - Grafo de código: `graphify-out/` foi montado em 2026-11-07 (2.764 nós). Rodar `graphify query "<pergunta>"` antes de buscar no código e `graphify update .` depois de mudar código.
 
-## 5. Planos e fonte única da ordem de trabalho
+## 5. Planos
 
-- Plano comercial: `docs/estrategia-founder-skills.md` é a fonte única. Ordem: lista de 40 prospects, outreach, cinco conversas, até cinco pilotos assistidos, medição de retorno e objeções, e só então decidir onboarding, importador CSV, preço e cobrança. `docs/outreach-sequencia.md` tem a cadência de LinkedIn e `FOUNDER_CONTEXT.md` o ICP, a promessa e as restrições. Os três textos foram revisados em 2026-11-26 para a v3.15.2 (Automações saíram do produto; Campos Personalizados, Templates, Equipes e Aprovações marcados como sob observação até o dia 60; recuperação de senha corrigida). A produção está na 3.10.4 desde 2026-11-16.
-- Plano técnico em curso: **`docs/plan-fases-2026-11.md`** — fases F1–F10 concluídas (F2 e F4 têm pendências manuais do dono: convite ponta a ponta em produção e as chaves `RESEND_API_KEY`/`SELAH_IA_API_KEY`). Não há próxima fase planejada; o próximo passo técnico é o push + deploy, sob pedido do dono. A feature de convite por link/QR tem contrato em `.superpowers/sdd/convite-link/contrato.md`.
-- Decisões já tomadas pelo dono nesta frente: cortar escopo agressivamente (a sequência de remoções acima), manter só gestão de projetos/tarefas, usar subagentes em tarefas grandes ou que mexem em back e front.
+- **Plano comercial** (fonte única: `docs/estrategia-founder-skills.md`): lista de 40 prospects, outreach, cinco conversas, até cinco pilotos assistidos, medição de retorno e objeções, e só então decidir onboarding, importador CSV, preço e cobrança. `docs/outreach-sequencia.md` tem a cadência de LinkedIn e `FOUNDER_CONTEXT.md` o ICP, a promessa e as restrições. Os três textos foram revisados em 2026-11-26 para a v3.15.2 (Automações saíram do produto; Campos Personalizados, Templates, Equipes e Aprovações ficam sob observação até o dia 60; recuperação de senha corrigida).
+- **Plano técnico:** `docs/plan-fases-2026-11.md`. Fases F1–F10 concluídas (F2 e F4 têm pendências manuais do dono: convite ponta a ponta em produção e as chaves `RESEND_API_KEY`/`SELAH_IA_API_KEY`). Não há próxima fase planejada; o próximo passo técnico é o deploy, sob pedido do dono. A feature de convite por link/QR tem contrato em `.superpowers/sdd/convite-link/contrato.md`.
+- **Decisões do dono nesta frente:** cortar escopo agressivamente (a sequência de remoções da seção 1), manter só gestão de projetos e tarefas, usar subagentes em tarefas grandes ou que mexem em back e front.
 
 ## 6. Onde parou
 
-**Concluído e commitado em 2026-11-25/26: fases F1–F10 do plano `docs/plan-fases-2026-11.md` (v3.11.0 → v3.15.2 + docs), nada publicado nem deployado.**
+**Concluído e commitado em 2026-11-25/26: fases F1–F10 do plano `docs/plan-fases-2026-11.md` (v3.11.0 → v3.15.2 + docs). Estão na `origin/master` (`62609b8`, conferido em 2026-11-26); o deploy não foi feito (produção na 3.10.4).**
 - `a09be86` **F1 v3.11.0** — Automações removidas (módulo, tela, enums, tabelas via `20261125000001_remove_automations`). Migration testada contra banco limpo com shadow DB (`migrate diff` fecha em "No difference detected").
 - **F2** — convite: limite de tentativas confirmado vivo no código (30/min por IP em `preview`/`accept`); checklist de produção ficou pendente manual do dono.
 - `056ecd6` **F3 v3.12.0** — recuperação de senha (token 32 B com hash sha256, 1 h, uso único, derruba sessões antigas; `20261125000002_password_reset`); testado vivo pelo autor do commit.
@@ -89,11 +106,15 @@ Fatos desta sessão que o próximo agente deve saber:
 - v3.9.4 corrigiu `PUT /projects/:id`, que sempre devolvia 400 porque usava o DTO de criação (exigia `companyId`); novo `UpdateProjectDto` e `companyId` no corpo agora é recusado (fecha a brecha de mover projeto de empresa).
 - v3.9.5: a edição de projeto existe só no modal de configurações do Kanban (o "..." do card em Projetos abre o Kanban com `?config=1`) e a criação de sprint só na página de Sprints.
 
-## 7. O que falta, em ordem
+## 7. O que falta
 
-5. Plano comercial, que depende do dono: planilha de 40 prospects, cinco conversas, até cinco pilotos, medição na semana 2.
-6. Importador CSV somente se a migração bloquear pelo menos três dos cinco pilotos. Preço, limites e cobrança só depois de evidência de uso.
-7. Pendências menores: limpar o aviso de parâmetros não usados no backend (`actor`, `companyId`, `context`, `configService` em `jwt.strategy`), que não foi feito porque mexe em contratos.
+1. **Deploy da v3.15.2** (só sob pedido explícito do dono). Antes: backup do banco de produção, conferir as 4 migrations da seção 2 (a `remove_automations` apaga as tabelas `automation_rules` e `automation_executions`), definir `RESEND_API_KEY` (sem ela a recuperação de senha não envia e-mail e cai no adapter Noop) e, se a IA for ligada, `SELAH_IA_API_KEY`. A receita de deploy está na seção 6 (Produção).
+2. **Pendências manuais do dono:** convite ponta a ponta em produção (F2) e as chaves da VPS (F4).
+3. **Conferência visual no navegador** do que as fases F6–F9 entregaram: badge de risco, setas do Workload, chips de busca recente e chip da empresa (a máquina não tem as libs do Chromium).
+4. **Plano comercial** (depende do dono): planilha de 40 prospects, cinco conversas, até cinco pilotos, medição na semana 2.
+5. **Importador CSV** somente se a migração bloquear pelo menos três dos cinco pilotos. Preço, limites e cobrança só depois de evidência de uso.
+6. **Trabalho do outro agente na árvore** (`backend/prisma/schema.prisma` e `backend/src/telemetry/`, não commitados): descobrir com o dono do que se trata antes de commitar ou descartar.
+7. Pendência menor: limpar o aviso de parâmetros não usados no backend (`actor`, `companyId`, `context`, `configService` em `jwt.strategy`); não foi feito porque mexe em contratos.
 
 ## 8. Desafios e riscos
 
@@ -108,7 +129,15 @@ Fatos desta sessão que o próximo agente deve saber:
 - Outro agente edita a mesma árvore; já houve colisão de porta (3101) e de arquivos. Conferir `git status` e `ss -ltnp` antes de subir servidor ou commitar.
 - Cuidado ao rodar testes no mesmo diretório `dist/` enquanto o `nest start --watch` do outro agente está ativo: ele recompila e reinicia o servidor dele quando o `dist` muda.
 
-## 9. Decisões abertas do dono
+
+**NÃO verificado** (registrado para não ser redescoberto):
+- Produção depois de 2026-11-16: versão no ar, convite ponta a ponta, QR, login real, SSE pelo túnel.
+- Navegador real para as fases F6–F9 (ver seção 7, item 3).
+- Botão Compartilhar do convite (o headless não tem `navigator.share`), ADMIN que não é OWNER na aba de link, Android/iOS/Capacitor, corrida real de dois accepts simultâneos, limite de tentativas do accept.
+- Números de teste: 73 testes de backend na v3.10.1 (verificado por mim) e 89 nas fases F6–F9 (relatado por outro autor, não reconferido nesta atualização do handoff).
+- O estado do remoto foi conferido por `git ls-remote`, sem `git fetch`.
+
+## 9. Decisões abertas do dono (perguntar, não decidir)
 
 - Se a rota legada `POST /users/company-members/invite` deve ser removida numa limpeza futura. Hoje ela não é usada pela interface.
 - Se `.superpowers/` (contratos das fases) deve ser versionado.
@@ -116,16 +145,21 @@ Fatos desta sessão que o próximo agente deve saber:
 - Ligar a IA em produção (exige chave do app `AgilisBack` no Selah, que é serviço ativo compartilhado; perguntar antes de tocar nele).
 - Manter o ICP amplo de empresas de 10 a 60 pessoas ou estreitar por setor depois das primeiras conversas; qual cobrança manual aceitar de um piloto; qual tela é a experiência inicial de maior valor.
 - Quando o convite por link existir, se um segundo papel (ADMIN) ou limite de usos por link vale a pena. Hoje o contrato diz que não.
+- Adotar o fluxo de git do dono (`develop` + `feat/` e `fix/` + `--no-ff`, como no Lumen) ou seguir commitando direto na `master`. Se adotar: atualizar a `develop` (hoje na 3.10.4) a partir da `master`.
+- Criar tags para as versões 3.x (as tags locais terminam em `v2.7.0`).
+- Apagar as branches remotas `feature/docs-comerciais-sem-okr` e `fix/gitignore-graphify` (só se o dono pedir).
 
 ## 10. Regras do dono e convenções
 
 - Ler `/home/caminhao/.claude/CLAUDE.md` inteiro antes de começar. Resumo: respostas curtas em modo caveman no chat (código, commits, docs e este arquivo ficam em prosa normal); toda resposta fecha com **Lista** das pendências planejadas, **Recomendação** e **Próximo passo** (um só); o dono tem TDAH, então ser assertivo, recomendar uma opção e explicar o porquê; separar "verifiquei" de "presumi".
-- Nunca fazer push, deploy, commit sem estar no fluxo de commits, envio de mensagem ou mudança externa sem pedido explícito. O dono pediu para deixar tudo sempre bem commitado, em commits separados e claros, mas push segue sob pedido.
+- Nunca fazer push, deploy, envio de mensagem ou mudança externa sem pedido explícito. O dono pediu para deixar tudo sempre bem commitado, em commits separados e claros, mas push segue sob pedido.
 - Nunca colocar segredo, chave, senha, token ou dado pessoal em arquivo, commit, memória ou chat. Segredo que o dono precisa fornecer entra por script que ele roda no próprio terminal, não pelo chat.
 - Tarefa grande ou que mexe em backend e frontend: subagentes, um por vez. Dev com `model: "haiku"`, revisão e correção com `model: "sonnet"`, opus só se o dono pedir. Eu defino antes o contrato (arquivo compartilhado em `.superpowers/sdd/<fase>/contrato.md`), os subagentes não commitam, e no fim eu reviso tudo: diffs, build, testes, integração real no navegador e `ponytail-review`. Item de segurança sempre passa pelo revisor sonnet.
 - Rodar build do front e do back ao fim de cada implementação. Ao mudar código, `graphify update .`.
 - Padrões do código: Angular com `@if`/`@for` (não `*ngIf`/`*ngFor`), signals e OnPush; sem funções-seta em template; datas "só dia" em UTC (o `new Date(x).toLocale...` mostra o dia anterior no Brasil); migrations por `prisma migrate diff`; testes de backend sem `@nestjs/testing` (instanciar o service com Prisma mockado, ou subir um app Nest mínimo com `NestFactory` e chamar por `fetch`).
 - A IA de qualquer app do dono passa pelo SelahIA, com prompt específico por app.
+- **Git (padrão do dono):** commits separados, com caminhos explícitos; nunca `--amend` nem `reset`; se aparecer `index.lock`, esperar e tentar de novo; Conventional Commits em português; branch de trabalho a partir da `develop` atualizada; merge na `develop` com `--no-ff` e handoff atualizado logo depois; `develop` na `master` só a pedido explícito (silêncio ou "ok" genérico não valem); branch cujo PR foi aceito é apagada, local e remota; as demais branches mergeadas ficam no remoto até o dono pedir; nunca apagar branch remota sem pedido; se não conferiu o remoto com `git fetch`, dizer isso. Ver a seção 2 para o que o Agilis já cumpre.
+- **Verificação (padrão do dono):** revisão com mutantes, integração real em contêiner descartável (`docker run --rm`, porta livre conferida com `ss -ltn`, tudo removido no fim), testes de data em UTC, America/Sao_Paulo e Asia/Tokyo, e uma seção "NÃO verificado" (seção 8).
 
 ## 11. Onde estão os detalhes
 
