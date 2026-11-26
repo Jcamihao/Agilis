@@ -122,9 +122,10 @@ npm run infra:logs       # Ver logs de todos os containers
 
 ## Versão
 
-**v3.16.0** — Telemetria: erros persistentes + uso real por módulo.
+**v3.16.1** — Menu de ações da tela Membros não fica mais cortado.
 
 Changelog:
+- **v3.16.1** — O menu "⋮" da lista de membros abre sem corte (continha `overflow-hidden` no contêiner). Correção de UI sem mudança de comportamento. *Obs.: este release foi commitado sem o bump de versão e sem esta linha — o registro foi restaurado depois; a versão em `package.json` estava defasada em 3.16.0.*
 - **v3.16.0** — Instrumento do fundador (não é a auditoria da v3.7.0 de volta — nada disso aparece para o tenant). Três peças: (1) **Erros persistentes** — todo 5xx do backend e todo erro não tratado do front (ErrorHandler global) são gravados em `error_logs` com dedupe de 60s por assinatura, em vez de só no log do container; (2) **Eventos de uso** — os 4 módulos sob observação (Campos Personalizados, Templates, Equipes, Aprovações) mais convite e onboarding emitem eventos contados em `product_events` — é o dado que decide o corte no dia 60; (3) **Health check** `GET /api/v1/telemetry/health` (público, 200 = API + banco; 503 quando o banco cai) para o Kuma monitorar — uptime deixa de ser silêncio. Nova página **Diagnóstico** (só OWNER/ADMIN): erros agrupados por mensagem com contador e "visto há X", uso por módulo com última ocorrência, e IA consolidada. Migrations `20261126120000_add_telemetry`. Verificado vivo: dedupe, allowlist de eventos, agregação e health com banco em pé
 - **v3.15.2** — O nome da empresa ativa ganhou um chip no topo (ao lado da busca), visível em todas as telas. Antes só aparecia na sidebar, que no mobile é gaveta fechada: no celular ninguém via em qual empresa estava. Limite conhecido segue: o app usa a primeira empresa do usuário, sem seletor
 - **v3.15.1** — A busca global (Ctrl+K) abre mostrando as últimas 8 buscas do usuário como chips clicáveis (um clique refaz a busca) e botão "limpar". Ficam no `localStorage`, uma lista por usuário, sem servidor. Termos repetidos sobem para o topo em vez de duplicar
