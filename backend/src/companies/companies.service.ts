@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCompanyDto } from './dto/create-company.dto';
 
@@ -47,6 +47,107 @@ export class CompaniesService {
   async update(id: string, dto: Partial<CreateCompanyDto>, userId: string) {
     await this.checkOwnership(id, userId);
     return this.prisma.company.update({ where: { id }, data: dto });
+  }
+
+  /**
+   * Exclusão de empresa com todos os dados (v3.16.2). Só o OWNER da empresa —
+   * ADMIN renomeia, mas apagar a conta inteira não se delega.
+   *
+   * Delete explícito folha→raiz numa transação (decisão do plano, não reliance
+   * em cascade): funciona com ou sem `onDelete: Cascade` no banco e cobre as
+   * tabelas SEM FK para company — Notification e Activity — que sobreviveriam
+   * ao cascade apontando para tarefas que não existem mais.
+   *
+   * Deliberadamente NÃO apagados: AiUsageLog, ProductEvent e ErrorLog. São
+   * instrumento do fundador (sem FK, nunca aparecem no app) — histórico de
+   * custo e de uso sobrevive à empresa, como um extrato sobrevive ao cliente.
+   * Arquivos de attachment: só a linha some; o byte em uploads/ fica órfão
+   * (mesmo comportamento da exclusão de tarefa hoje — registrado no HANDOFF).
+   */
+  async remove(id: string, userId: string) {
+    const membership = await this.prisma.userCompany.findFirst({
+      where: { companyId: id, userId, role: 'OWNER' },
+    });
+    if (!membership) throw new ForbiddenException('Só o dono da empresa pode excluí-la');
+
+    const company = await this.prisma.company.findUnique({ where: { id }, select: { id: true, name: true } });
+    if (!company) throw new NotFoundException('Empresa não encontrada');
+
+    // D1: bloquear a última empresa do usuário — sem isso, o dono se auto-expulsa
+    // do Agilis (a sessão não tem empresa nenhuma). Interpretação registrada:
+    // "última empresa do usuário" = a empresa que QUEM PEDE tem; a empresa pode
+    // ter outros membros e continuar sendo a última do dono que exclui.
+    const companiesOfRequester = await this.prisma.userCompany.count({ where: { userId } });
+    if (companiesOfRequester <= 1) {
+      throw new BadRequestException('Você não pode excluir sua última empresa. Crie ou entre em outra antes.');
+    }
+
+    const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
+    const [projects, teams, conversations, insights] = await Promise.all([
+      this.prisma.project.findMany({ where: { companyId: id }, select: { id: true } }),
+      this.prisma.team.findMany({ where: { companyId: id }, select: { id: true } }),
+      this.prisma.aiConversation.findMany({ where: { companyId: id }, select: { id: true } }),
+      this.prisma.insight.findMany({ where: { companyId: id }, select: { id: true } }),
+    ]);
+    const projectIds = ids(projects);
+    const teamIds = ids(teams);
+    const conversationIds = ids(conversations);
+    const insightIds = ids(insights);
+
+    const tasks = await this.prisma.task.findMany({ where: { projectId: { in: projectIds } }, select: { id: true } });
+    const taskIds = ids(tasks);
+    const comments = await this.prisma.comment.findMany({ where: { taskId: { in: taskIds } }, select: { id: true } });
+    const commentIds = ids(comments);
+    const memberCount = await this.prisma.userCompany.count({ where: { companyId: id } });
+
+    await this.prisma.$transaction(
+      async (tx) => {
+        // 1. Folhas de task (ordem importa só para leitura humana; o delete é atômico)
+        await tx.mention.deleteMany({ where: { commentId: { in: commentIds } } });
+        await tx.comment.deleteMany({ where: { taskId: { in: taskIds } } });
+        await tx.attachment.deleteMany({ where: { taskId: { in: taskIds } } });
+        await tx.timeEntry.deleteMany({ where: { taskId: { in: taskIds } } });
+        await tx.taskParticipant.deleteMany({ where: { taskId: { in: taskIds } } });
+        await tx.customFieldValue.deleteMany({ where: { taskId: { in: taskIds } } });
+        await tx.taskApproval.deleteMany({ where: { taskId: { in: taskIds } } });
+
+        // 2. Sem FK para company: só somem se apagados aqui. Notificações de
+        //    qualquer pessoa que apontem para item desta empresa (uuid não colide
+        //    entre tabelas, então match por entityId basta); atividades da empresa.
+        await tx.notification.deleteMany({
+          where: { entityId: { in: [...taskIds, ...projectIds, ...commentIds, ...insightIds] } },
+        });
+        await tx.activity.deleteMany({
+          where: { OR: [{ taskId: { in: taskIds } }, { entityId: { in: [...projectIds, ...taskIds] } }] },
+        });
+
+        // 3. Task e o que pendura direto dela / do projeto
+        await tx.task.deleteMany({ where: { projectId: { in: projectIds } } });
+        await tx.customField.deleteMany({ where: { projectId: { in: projectIds } } });
+        await tx.sprint.deleteMany({ where: { projectId: { in: projectIds } } });
+        await tx.projectMember.deleteMany({ where: { projectId: { in: projectIds } } });
+        await tx.projectTeam.deleteMany({ where: { projectId: { in: projectIds } } });
+
+        // 4. Projetos, equipes e sócios da empresa
+        await tx.project.deleteMany({ where: { companyId: id } });
+        await tx.teamMember.deleteMany({ where: { teamId: { in: teamIds } } });
+        await tx.team.deleteMany({ where: { companyId: id } });
+        await tx.companyInvite.deleteMany({ where: { companyId: id } });
+
+        // 5. IA, insights, templates e a filiação das pessoas (usuários seguem existindo)
+        await tx.aiMessage.deleteMany({ where: { conversationId: { in: conversationIds } } });
+        await tx.aiConversation.deleteMany({ where: { companyId: id } });
+        await tx.insight.deleteMany({ where: { companyId: id } });
+        await tx.taskTemplate.deleteMany({ where: { companyId: id } });
+        await tx.userCompany.deleteMany({ where: { companyId: id } });
+
+        // 6. A empresa
+        await tx.company.delete({ where: { id } });
+      },
+      { timeout: 60_000 },
+    );
+
+    return { deleted: true, name: company.name, projects: projectIds.length, tasks: taskIds.length, members: memberCount };
   }
 
   async getDashboardStats(companyId: string, userId: string) {
