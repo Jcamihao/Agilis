@@ -22,12 +22,13 @@ import {
 import { formatDate, timeAgo } from '../../core/utils/format';
 import { ActiveCompanyService } from '../../core/services/active-company.service';
 import { CompanyFilterComponent } from '../../shared/components/company-filter/company-filter.component';
+import { MlCardsComponent } from '../../shared/components/ml-cards/ml-cards.component';
 
 @Component({
   selector: 'ag-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterLink, CompanyFilterComponent],
+  imports: [CommonModule, RouterLink, CompanyFilterComponent, MlCardsComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })

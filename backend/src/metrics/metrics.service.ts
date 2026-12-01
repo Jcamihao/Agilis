@@ -94,7 +94,8 @@ export class MetricsService {
     const scope = await this.scope(userId, companyId);
     const perCompany = await Promise.all(scope.map((cid) => this.refreshCompany(cid, now)));
     const payloads = perCompany.flat();
-    return { companyId: companyId ?? null, companies: scope.length, ...this.aggregate(payloads) };
+    // origem dos números (critério da Fase 14: nenhum número sem origem)
+    return { companyId: companyId ?? null, companies: scope.length, evaluatedAt: now.toISOString(), ...this.aggregate(payloads) };
   }
 
   async projectMetrics(userId: string, projectId: string, now: Date = new Date()): Promise<ProjectMetricsPayload> {

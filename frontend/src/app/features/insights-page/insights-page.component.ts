@@ -2,6 +2,7 @@ import {
   Component, OnInit, signal, inject, ChangeDetectionStrategy, ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MlCardsComponent } from '../../shared/components/ml-cards/ml-cards.component';
 import { InsightsService } from '../../core/services/insights.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -12,7 +13,7 @@ import { formatDateTime } from '../../core/utils/format';
   selector: 'ag-insights-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [CommonModule, MlCardsComponent],
   templateUrl: './insights-page.component.html',
   styleUrls: ['./insights-page.component.scss'],
 })
