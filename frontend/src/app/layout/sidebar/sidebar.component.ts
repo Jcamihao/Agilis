@@ -50,7 +50,9 @@ export class SidebarComponent {
     { label: 'Minhas Tarefas', icon: 'check_circle',    route: '/my-tasks' },
     { label: 'Aprovações',     icon: 'approval',        route: '/approvals' },
     { label: 'Calendário',     icon: 'calendar_month',  route: '/calendar' },
+    { label: 'Kanban',         icon: 'view_kanban',     route: '/kanban' },
   ];
+
 
   // Seções colapsáveis
   sections: NavSection[] = [

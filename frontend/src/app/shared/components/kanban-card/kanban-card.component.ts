@@ -46,8 +46,18 @@ import { formatDate } from '../../../core/utils/format';
           <span class="material-symbols-rounded text-[11px]">corporate_fare</span>{{ company }}
         </span>
       }
+      @if (showAssignee() && task().assignee; as who) {
+        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium truncate max-w-[120px]"
+              style="background: rgb(var(--c-border) / 0.06); color: rgb(var(--c-500));"
+              [title]="'Responsável: ' + who.name">
+          <span class="inline-flex w-4 h-4 rounded-full items-center justify-center text-[8px] font-bold text-white flex-shrink-0"
+                style="background: rgb(var(--p-600, 99 102 241));">{{ who.name.slice(0, 1).toUpperCase() }}</span>
+          {{ who.name }}
+        </span>
+      }
       @if (dueText(); as due) {
-        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold ml-auto"
+        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold"
+              [class.ml-auto]="!showAssignee()"
               [style.color]="dueOverdue() ? 'rgb(220 38 38)' : 'rgb(var(--c-500))'"
               [style.background]="dueOverdue() ? 'rgba(220,38,38,0.08)' : 'rgb(var(--c-border) / 0.05)'">
           <span class="material-symbols-rounded text-[11px]">event</span>{{ due }}
@@ -63,6 +73,8 @@ export class KanbanCardComponent {
   readonly showCompany = input(false);
   /** Status no card — útil quando a tela não é coluna-por-status. */
   readonly showStatus = input(false);
+  /** Responsável no card (Kanban da equipe, Fase 9). */
+  readonly showAssignee = input(false);
 
   readonly company = computed(() => this.task().project?.company?.name ?? '');
 

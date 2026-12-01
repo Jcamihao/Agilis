@@ -110,8 +110,9 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
   sprintId?: string;
-  // company vem no payload do Modo Geral (Fase 6) para etiquetar a empresa.
-  project?: Pick<Project, 'id' | 'name' | 'color'> & { company?: { id: string; name: string } };
+  // company vem no payload do Modo Geral (Fase 6) para etiquetar a empresa;
+  // companyId no payload do Kanban da equipe (Fase 9) para a permissão de arrastar (D18).
+  project?: Pick<Project, 'id' | 'name' | 'color'> & { companyId?: string; company?: { id: string; name: string } };
   assignee?: Pick<User, 'id' | 'name' | 'avatarUrl'>;
   creator?: Pick<User, 'id' | 'name'>;
   sprint?: Pick<Sprint, 'id' | 'name' | 'status' | 'startDate' | 'endDate'>;

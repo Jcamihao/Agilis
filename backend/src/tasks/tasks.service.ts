@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
@@ -52,6 +52,56 @@ export class TasksService {
 
   private invalidateProjectCache(projectId: string) {
     this.redis.del(`tasks:project:${projectId}`).catch(() => {});
+  }
+
+  /**
+   * Kanban da equipe (Fase 9, D17): uma coluna do board da empresa, paginada.
+   * companyId omitido = Modo Geral — escopo pelas adesões do banco, nunca do cliente.
+   * Entrega a empresa por item (etiqueta da Fase 6) e o total da coluna para "carregar mais".
+   */
+  async findCompanyColumn(
+    userId: string,
+    status: string,
+    opts: { companyId?: string; projectId?: string; teamId?: string; assigneeId?: string; priority?: string; page?: number; size?: number },
+  ) {
+    if (!(status in TaskStatus)) throw new BadRequestException('Status inválido');
+    const size = Math.min(Math.max(opts.size ?? 50, 1), 100);
+    const page = Math.max(opts.page ?? 0, 0);
+
+    let scope: string[];
+    if (opts.companyId) {
+      await this.checkCompanyAccess(opts.companyId, userId);
+      scope = [opts.companyId];
+    } else {
+      scope = await memberCompanyIds(this.prisma, userId);
+    }
+
+    const where = {
+      status: status as TaskStatus,
+      project: {
+        companyId: { in: scope },
+        ...(opts.projectId ? { id: opts.projectId } : {}),
+        ...(opts.teamId ? { teamId: opts.teamId } : {}),
+      },
+      ...(opts.assigneeId ? { assigneeId: opts.assigneeId } : {}),
+      ...(opts.priority ? { priority: opts.priority as any } : {}),
+    };
+
+    const [items, total] = await Promise.all([
+      this.prisma.task.findMany({
+        where,
+        include: {
+          project:  { select: { id: true, name: true, color: true, companyId: true, company: { select: { id: true, name: true } } } },
+          assignee: { select: { id: true, name: true, avatarUrl: true } },
+        },
+        orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+        skip: page * size,
+        take: size,
+      }),
+      this.prisma.task.count({ where }),
+    ]);
+
+    return { status, items, total, page, size };
   }
 
   async findMyTasks(userId: string, companyId?: string) {
