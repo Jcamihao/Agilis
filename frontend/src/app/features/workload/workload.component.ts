@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy, ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MlApiService, MlForecast } from '../../core/services/ml-api.service';
 import { FormsModule } from '@angular/forms';
 import { WorkloadService, WorkloadOverview, MemberWorkload } from '../../core/services/workload.service';
 import { ProjectsService } from '../../core/services/projects.service';
@@ -25,6 +26,11 @@ export class WorkloadComponent implements OnInit {
   private readonly toast    = inject(ToastService);
   private readonly auth     = inject(AuthService);
   private readonly cdr      = inject(ChangeDetectorRef);
+  private readonly ml       = inject(MlApiService);
+
+  // Previsão de carga 14d por pessoa (Fase 14): vem do /ml/forecast e aparece no
+  // heatmap numa coluna tracejada — previsão tem tom distinto do realizado (plano).
+  readonly forecast14 = signal<MlForecast['loadForecast14d']>([]);
 
   loading     = signal(true);
   suggesting  = signal(false);
@@ -68,6 +74,14 @@ export class WorkloadComponent implements OnInit {
       this.projSvc.getAll(cid).subscribe({ next: (p: any) => this.projects.set(p?.data ?? p ?? []) });
     }
     this.load();
+    this.ml.getForecast().subscribe({
+      next: (f) => { this.forecast14.set(f.loadForecast14d ?? []); this.cdr.markForCheck(); },
+      error: () => undefined, // sem previsão segue o heatmap realizado sozinho
+    });
+  }
+
+  forecastOf(name: string) {
+    return this.forecast14().find((f) => f.name === name) ?? null;
   }
 
   load() {
