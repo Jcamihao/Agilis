@@ -27,6 +27,10 @@
           <span class="material-symbols-rounded text-xl">view_list</span>
         </button>
       </div>
+      <button (click)="showImport.set(true)" class="ag-btn ag-btn--secondary flex items-center gap-2">
+        <span class="material-symbols-rounded text-lg">upload_file</span>
+        Importar tarefas
+      </button>
       <button (click)="openCreateModal()" class="ag-btn ag-btn--primary flex items-center gap-2 shadow-sm">
         <span class="material-symbols-rounded text-lg">add</span>
         Novo Projeto
@@ -515,4 +519,8 @@
       </form>
     </div>
   </div>
+}
+
+@if (showImport()) {
+  <app-import-tasks-dialog (closed)="showImport.set(false)" (imported)="onTasksImported($event)" />
 }
