@@ -102,6 +102,11 @@ export class ReportsComponent implements OnInit {
     return Math.max(1, ...(m.weeklyDone ?? [0]));
   }
 
+  /** Vazão total das 8 semanas — zero significa "sem barras" (comparar via json|pipe é frágil com espaços). */
+  vazaoTotal(m: CompanyMetrics): number {
+    return (m.weeklyDone ?? []).reduce((s, v) => s + v, 0);
+  }
+
   statusLabel(key: string): string {
     const labels: Record<string, string> = { BACKLOG: 'Backlog', IN_PROGRESS: 'Em dev', TESTING: 'Testes', IN_REVIEW: 'Validação', DONE: 'Finalizado' };
     return labels[key] ?? key;

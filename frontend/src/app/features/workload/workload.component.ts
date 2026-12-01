@@ -129,21 +129,23 @@ export class WorkloadComponent implements OnInit {
   }
 
   statusConfig(s: MemberWorkload['status']): { label: string; color: string; bg: string; barColor: string } {
+    // Roles/theme vars so the badges and bars repaint in dark; hues stay semantic.
     const map = {
-      idle:       { label: 'Disponível',    color: '#64748b', bg: '#f8fafc', barColor: '#cbd5e1' },
-      balanced:   { label: 'Equilibrado',   color: '#10b981', bg: '#f0fdf4', barColor: '#34d399' },
-      busy:       { label: 'Ocupado',       color: '#f59e0b', bg: '#fffbeb', barColor: '#fbbf24' },
-      overloaded: { label: 'Sobrecarregado',color: '#ef4444', bg: '#fef2f2', barColor: '#f87171' },
+      idle:       { label: 'Disponível',    color: 'rgb(var(--c-500))',            bg: 'rgb(var(--c-100))',                   barColor: 'rgb(var(--c-300))' },
+      balanced:   { label: 'Equilibrado',   color: 'rgb(var(--f-success))',        bg: 'rgb(var(--f-success) / 0.12)',        barColor: 'rgb(var(--f-success))' },
+      busy:       { label: 'Ocupado',       color: 'rgb(var(--f-warning))',        bg: 'rgb(var(--f-warning) / 0.14)',        barColor: 'rgb(var(--f-warning))' },
+      overloaded: { label: 'Sobrecarregado',color: 'rgb(var(--f-danger))',         bg: 'rgb(var(--f-danger) / 0.12)',         barColor: 'rgb(var(--f-danger))' },
     };
     return map[s];
   }
 
   heatColor(count: number): string {
-    if (count === 0) return '#f8fafc';
-    if (count === 1) return '#dbeafe';
-    if (count === 2) return '#93c5fd';
-    if (count <= 4)  return '#6366f1';
-    return '#dc2626';
+    // Escala índigo translúcida: compõe com qualquer fundo (dark/light).
+    if (count === 0) return 'rgb(var(--c-100))';
+    if (count === 1) return 'rgb(99 102 241 / 0.18)';
+    if (count === 2) return 'rgb(99 102 241 / 0.45)';
+    if (count <= 4)  return 'rgb(99 102 241 / 0.8)';
+    return 'rgb(var(--f-danger))';
   }
 
   heatTitle(count: number, date: string): string {
