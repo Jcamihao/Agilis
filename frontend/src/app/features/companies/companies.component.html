@@ -69,6 +69,13 @@
                               style="color: rgb(var(--c-text));">
                         <span class="material-symbols-rounded text-sm">edit</span> Editar
                       </button>
+                      @if (!active.isCurrent(company.id)) {
+                        <button (click)="useAsActive(company)"
+                                class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-[rgb(var(--c-surface-2))] transition-colors text-left"
+                                style="color: rgb(var(--c-text));">
+                          <span class="material-symbols-rounded text-sm">swap_horiz</span> Usar esta empresa
+                        </button>
+                      }
                       @if (isOwner(company.id)) {
                         <button (click)="menuFor.set(null); openDelete(company)"
                                 class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-red-50 transition-colors text-left"
@@ -101,7 +108,11 @@
             <!-- Footer -->
             <div class="flex items-center justify-between pt-4 mt-auto"
                  style="border-top: 1px solid rgb(var(--c-border) / 0.2);">
-              <span class="ag-badge ag-badge--success">Ativa</span>
+              @if (active.isCurrent(company.id)) {
+                <span class="ag-badge ag-badge--primary">Em uso</span>
+              } @else {
+                <span class="ag-badge ag-badge--neutral">Inativa nesta sessão</span>
+              }
               <button (click)="openManage(company)"
                       class="text-[13px] font-semibold transition-colors"
                       style="color: rgb(var(--c-text));">

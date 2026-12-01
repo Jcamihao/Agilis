@@ -56,7 +56,7 @@ export class GlobalSearchComponent implements OnInit, OnDestroy {
     this.companySvc.getAll().pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: any) => {
         const companies: Company[] = res?.data ?? res ?? [];
-        if (companies.length > 0) this.companyId.set(companies[0].id);
+        if (companies.length > 0) this.companyId.set(this.auth.currentCompanyId() ?? companies[0].id);
       },
     });
 
