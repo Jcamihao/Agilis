@@ -54,11 +54,32 @@
                    style="background: rgb(var(--p-200));">
                 {{ company.name.charAt(0) }}
               </div>
-              <button (click)="openEdit(company)"
-                      class="p-1 rounded-lg transition-colors"
-                      style="color: rgb(var(--c-500));">
-                <span class="material-symbols-rounded" style="font-size:20px;">more_horiz</span>
-              </button>
+              <div class="relative">
+                <button (click)="toggleMenu(company.id, $event)"
+                        class="p-1 rounded-lg transition-colors"
+                        style="color: rgb(var(--c-500));">
+                  <span class="material-symbols-rounded" style="font-size:20px;">more_horiz</span>
+                </button>
+                @if (menuFor() === company.id) {
+                  <div class="absolute right-0 top-full mt-1 w-44 bg-[rgb(var(--c-surface))] rounded-xl shadow-xl border border-[--border] z-20 overflow-hidden animate-scale-in"
+                       (click)="$event.stopPropagation()">
+                    <div class="p-1.5">
+                      <button (click)="menuFor.set(null); openEdit(company)"
+                              class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-[rgb(var(--c-surface-2))] transition-colors text-left"
+                              style="color: rgb(var(--c-text));">
+                        <span class="material-symbols-rounded text-sm">edit</span> Editar
+                      </button>
+                      @if (isOwner(company.id)) {
+                        <button (click)="menuFor.set(null); openDelete(company)"
+                                class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-red-50 transition-colors text-left"
+                                style="color: rgb(185 28 28);">
+                          <span class="material-symbols-rounded text-sm">delete_forever</span> Excluir empresa
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
             </div>
 
             <!-- Name + slug -->
@@ -234,19 +255,6 @@
           </button>
         </div>
 
-        @if (isOwner(managingCompany()!.id)) {
-          <button (click)="openDelete(managingCompany()!)"
-                  class="w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left mt-2"
-                  style="background: rgb(254 226 226 / 0.5);"
-                  onmouseenter="this.style.background='rgb(254 226 226)'"
-                  onmouseleave="this.style.background='rgb(254 226 226 / 0.5)'">
-            <span class="material-symbols-rounded" style="color: rgb(185 28 28);">delete_forever</span>
-            <div>
-              <p class="text-[13px] font-semibold" style="color: rgb(185 28 28);">Excluir empresa</p>
-              <p class="text-[11px]" style="color: rgb(185 28 28 / 0.8);">Apaga projetos, tarefas e membros. Irreversível.</p>
-            </div>
-          </button>
-        }
       </div>
     </div>
   </div>

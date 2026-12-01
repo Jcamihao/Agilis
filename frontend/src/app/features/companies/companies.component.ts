@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, signal, inject, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -15,7 +15,7 @@ import { Company } from '../../core/models';
   templateUrl: './companies.component.html',
   styleUrls: ['./companies.component.scss']
 })
-export class CompaniesComponent implements OnInit {
+export class CompaniesComponent implements OnInit, OnDestroy {
   private readonly service = inject(CompaniesService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
@@ -32,6 +32,7 @@ export class CompaniesComponent implements OnInit {
   editingCompany = signal<Company | null>(null);
   managingCompany = signal<Company | null>(null);
 
+  menuFor = signal<string | null>(null);
   showDeleteModal = signal(false);
   deletingCompany = signal<Company | null>(null);
   deleting = signal(false);
@@ -40,11 +41,21 @@ export class CompaniesComponent implements OnInit {
   form = this.fb.group({ name: ['', Validators.required] });
   editForm = this.fb.group({ name: ['', Validators.required] });
 
+  private closeMenus = () => this.menuFor.set(null);
+
   ngOnInit() {
+    document.addEventListener('click', this.closeMenus);
     this.service.getAll().subscribe({
       next: (data) => { this.companies.set(data); this.loading.set(false); },
       error: () => this.loading.set(false),
     });
+  }
+
+  ngOnDestroy() { document.removeEventListener('click', this.closeMenus); }
+
+  toggleMenu(id: string, ev: MouseEvent) {
+    ev.stopPropagation();
+    this.menuFor.set(this.menuFor() === id ? null : id);
   }
 
   createCompany() {
