@@ -115,11 +115,11 @@
               <span class="w-3 h-3 rounded border-2 border-dashed border-primary-300 bg-primary-50/60 inline-block"></span> previsão 14d
             </span>
             @for (item of [
-              { color: '#f8fafc', label: '0' },
-              { color: '#dbeafe', label: '1' },
-              { color: '#93c5fd', label: '2' },
-              { color: '#6366f1', label: '3-4' },
-              { color: '#dc2626', label: '5+' }
+              { color: heatColor(0), label: '0' },
+              { color: heatColor(1), label: '1' },
+              { color: heatColor(2), label: '2' },
+              { color: heatColor(3), label: '3-4' },
+              { color: heatColor(5), label: '5+' }
             ]; track item.label) {
               <div class="flex items-center gap-1">
                 <div class="w-3.5 h-3.5 rounded-sm border border-slate-200"
@@ -194,7 +194,7 @@
                       </div>
                     </td>
                   } @else {
-                    <td class="px-1 py-1 text-center text-[10px] text-slate-300">—</td>
+                    <td class="px-1 py-1 text-center text-[10px] text-slate-400">—</td>
                   }
                 </tr>
               }

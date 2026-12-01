@@ -126,7 +126,7 @@
                 <div class="relative rounded-xl p-3.5 border border-[rgb(var(--c-border) / 0.07)] cursor-grab bg-[rgb(var(--c-surface))] transition-shadow hover:shadow-md"
                      [class.opacity-70]="task.status === 'DONE'">
                   <button (click)="toggleMenu(task.id); $event.stopPropagation()"
-                          class="absolute top-1.5 right-1.5 w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:text-slate-600 hover:bg-slate-100 opacity-0 group-hover:opacity-100 transition-all z-10">
+                          class="absolute top-1.5 right-1.5 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 opacity-0 group-hover:opacity-100 transition-all z-10">
                     <span class="material-symbols-rounded text-lg">more_vert</span>
                   </button>
                   @if (openMenuId() === task.id) {
@@ -162,7 +162,7 @@
                 </div>
               </div>
             } @empty {
-              <div class="flex-1 flex items-center justify-center py-6 text-xs text-slate-300 select-none">
+              <div class="flex-1 flex items-center justify-center py-6 text-xs text-slate-400 select-none">
                 Arraste tarefas para cá
               </div>
             }

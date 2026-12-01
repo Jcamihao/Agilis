@@ -96,7 +96,7 @@
               <!-- Vazão semanal (8 semanas) + tendência -->
               <div>
                 <p class="text-xs font-bold uppercase tracking-wider text-[--text-tertiary] mb-2">Vazão semanal <span class="font-normal normal-case">(últimas 8 semanas)</span></p>
-                @if ((m.weeklyDone | json) === '[0,0,0,0,0,0,0,0]') {
+                @if (vazaoTotal(m) === 0) {
                   <p class="text-xs text-[--text-tertiary]">Nenhuma tarefa finalizada nas últimas 8 semanas.</p>
                 } @else {
                   <div class="flex items-end gap-2 h-20">

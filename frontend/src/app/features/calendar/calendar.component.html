@@ -19,7 +19,7 @@
         @for (v of views; track v.key) {
           <button (click)="currentView.set(v.key); load()"
                   class="px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all"
-                  [style.background]="currentView() === v.key ? '#ffffff' : 'transparent'"
+                  [style.background]="currentView() === v.key ? 'rgb(var(--c-200))' : 'transparent'"
                   [style.color]="currentView() === v.key ? 'rgb(var(--c-text))' : 'rgb(var(--c-500))'">
             {{ v.label }}
           </button>
@@ -60,7 +60,7 @@
               class="px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors ml-1 flex items-center gap-1.5"
               style="border: 1px solid rgb(var(--c-border) / 0.6); color: rgb(var(--c-500)); background: rgb(var(--c-surface));"
               title="Exportar calendário iCal (.ics)">
-        <span class="material-symbols-rounded" style="font-size:16px;">calendar_export</span>
+        <span class="material-symbols-rounded" style="font-size:16px;">calendar_month</span>
         Exportar .ics
       </button>
     </div>

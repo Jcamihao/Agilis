@@ -54,7 +54,7 @@
   @if (!loading() && tab() === 'pending') {
     @if (!pending().length) {
       <div class="flex flex-col items-center gap-4 py-16 text-center">
-        <span class="material-symbols-rounded text-5xl text-slate-200">task_alt</span>
+        <span class="material-symbols-rounded text-5xl text-slate-300">task_alt</span>
         <p class="text-[--text-tertiary]">Nenhuma aprovação pendente. Tudo em dia!</p>
       </div>
     } @else {
@@ -169,7 +169,7 @@
   @if (!loading() && tab() === 'requested') {
     @if (!requested().length) {
       <div class="flex flex-col items-center gap-4 py-16 text-center">
-        <span class="material-symbols-rounded text-5xl text-slate-200">send</span>
+        <span class="material-symbols-rounded text-5xl text-slate-300">send</span>
         <p class="text-[--text-tertiary]">Você ainda não solicitou aprovações.</p>
       </div>
     } @else {
