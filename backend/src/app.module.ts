@@ -17,6 +17,7 @@ import { AttachmentsModule } from './attachments/attachments.module';
 // V3
 import { ReportsModule } from './reports/reports.module';
 import { TaskImportsModule } from './task-imports/task-imports.module';
+import { MetricsModule } from './metrics/metrics.module';
 import { AiModule } from './ai/ai.module';
 import { InsightsModule } from './insights/insights.module';
 import { SprintsModule } from './sprints/sprints.module';
@@ -52,6 +53,7 @@ import { TelemetryModule } from './telemetry/telemetry.module';
     AttachmentsModule,
     ReportsModule,
     TaskImportsModule,
+    MetricsModule,
     AiModule,
     InsightsModule,
     SprintsModule,
