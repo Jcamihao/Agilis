@@ -9,5 +9,6 @@ import { QUEUE_METRICS } from './metrics.constants';
   imports: [BullModule.registerQueue({ name: QUEUE_METRICS })],
   controllers: [MetricsController],
   providers: [MetricsService, MetricsProcessor],
+  exports: [MetricsService],
 })
 export class MetricsModule {}

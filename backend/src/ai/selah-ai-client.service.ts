@@ -132,6 +132,15 @@ export class SelahAiClientService {
     return (await this.post<{ redistribution: SelahRedistribution }>('workload-redistribution', payload)).redistribution;
   }
 
+  /**
+   * Fase 13 (D12): a previsão mora no Selah; o Agilis chama por este único cliente.
+   * O shape é devolvido cru — quem cai para o baseline é o chamador (MlService), nunca
+   * o cliente: erro do Selah jamais derruba a tela.
+   */
+  async forecast(payload: unknown) {
+    return this.post<Record<string, unknown>>('forecast', payload);
+  }
+
   async strategicBrief(payload: SelahStrategicBriefPayload) {
     return (await this.post<{ brief: SelahStrategicBrief }>('strategic-brief', payload)).brief;
   }
