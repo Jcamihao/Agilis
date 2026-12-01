@@ -65,9 +65,9 @@ export class LandingComponent implements OnInit, OnDestroy {
       description: 'Atrasos, tarefas paradas e backlog acumulado viram alertas prontos, sem você montar relatório.',
     },
     {
-      icon: 'smart_toy',
-      title: 'Assistente Agilis IA',
-      description: 'Resumos, alertas de risco e sugestões — sua copiloto acompanha o que importa, sem você pedir.',
+      icon: 'notifications_active',
+      title: 'Notificações no ponto',
+      description: 'Atribuição, menção, prazo chegando e atraso chegam até você — sem você caçar status no grupo.',
     },
     {
       icon: 'group',
@@ -76,7 +76,7 @@ export class LandingComponent implements OnInit, OnDestroy {
     },
     {
       icon: 'insights',
-      title: 'Relatórios & Portfólio',
+      title: 'Relatórios',
       description: 'Visão consolidada de múltiplos projetos pra quem decide, sem precisar pedir status a ninguém.',
     },
   ];
@@ -111,7 +111,7 @@ export class LandingComponent implements OnInit, OnDestroy {
     {
       name: 'Business',
       tagline: 'Pra operações com múltiplos times e projetos.',
-      features: ['Tudo do Starter', 'Portfólio Executivo e Insights', 'Múltiplas equipes e empresas'],
+      features: ['Tudo do Starter', 'Insights automáticos e Carga de trabalho', 'Múltiplas equipes e empresas'],
       ctaLabel: 'Falar com vendas',
       ctaLink: '#contato',
       highlight: true,
