@@ -21,7 +21,7 @@ type SortField = 'title' | 'status' | 'priority' | 'assignee' | 'dueDate' | 'cre
 type SortDir = 'asc' | 'desc';
 
 const PRIORITY_ORDER: Record<Priority, number> = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
-const STATUS_ORDER: Record<TaskStatus, number> = { BACKLOG: 1, IN_PROGRESS: 2, IN_REVIEW: 3, DONE: 4 };
+const STATUS_ORDER: Record<TaskStatus, number> = { BACKLOG: 1, IN_PROGRESS: 2, TESTING: 3, IN_REVIEW: 4, DONE: 5 };
 
 @Component({
   selector: 'ag-list-view',
@@ -153,7 +153,7 @@ export class ListViewComponent implements OnInit {
     this.tasksService.getKanban(this.id).subscribe({
       next: (board: KanbanBoard) => {
         const flat = [
-          ...board.BACKLOG, ...board.IN_PROGRESS, ...board.IN_REVIEW, ...board.DONE,
+          ...board.BACKLOG, ...board.IN_PROGRESS, ...(board.TESTING ?? []), ...board.IN_REVIEW, ...board.DONE,
         ];
         this.allTasks.set(flat);
         this.loading.set(false);

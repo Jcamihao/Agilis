@@ -71,7 +71,7 @@ export class SprintPlanningComponent implements OnInit {
 
     this.tasksSvc.getKanban(this.id).subscribe({
       next: (board: KanbanBoard) => {
-        tasks = [...board.BACKLOG, ...board.IN_PROGRESS, ...board.IN_REVIEW, ...board.DONE];
+        tasks = [...board.BACKLOG, ...board.IN_PROGRESS, ...(board.TESTING ?? []), ...board.IN_REVIEW, ...board.DONE];
         tasksLoaded = true;
         tryBuild();
       },
@@ -229,9 +229,10 @@ export class SprintPlanningComponent implements OnInit {
   statusLabel(s: string): string {
     const m: Record<string, string> = {
       BACKLOG:     'Backlog',
-      IN_PROGRESS: 'Em Progresso',
-      IN_REVIEW:   'Em Revisão',
-      DONE:        'Concluída',
+      IN_PROGRESS: 'Em dev',
+      TESTING:     'Testes',
+      IN_REVIEW:   'Validação',
+      DONE:        'Finalizada',
     };
     return m[s] ?? s;
   }
@@ -240,6 +241,7 @@ export class SprintPlanningComponent implements OnInit {
     const m: Record<string, string> = {
       BACKLOG:     '#64748b',
       IN_PROGRESS: '#3b82f6',
+      TESTING:     '#f59e0b',
       IN_REVIEW:   '#8b5cf6',
       DONE:        '#22c55e',
     };

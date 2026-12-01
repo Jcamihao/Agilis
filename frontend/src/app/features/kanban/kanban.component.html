@@ -1615,15 +1615,19 @@
     </button>
     <button (click)="applyBulkStatus('IN_PROGRESS')"
             class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors">
-      <span class="w-2 h-2 rounded-full bg-indigo-400"></span> Em Progresso
+      <span class="w-2 h-2 rounded-full bg-indigo-400"></span> Em dev
+    </button>
+    <button (click)="applyBulkStatus('TESTING')"
+            class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors">
+      <span class="w-2 h-2 rounded-full bg-amber-400"></span> Testes
     </button>
     <button (click)="applyBulkStatus('IN_REVIEW')"
             class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors">
-      <span class="w-2 h-2 rounded-full bg-violet-400"></span> Em Revisão
+      <span class="w-2 h-2 rounded-full bg-violet-400"></span> Validação
     </button>
     <button (click)="applyBulkStatus('DONE')"
             class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500/30 hover:bg-emerald-500/50 text-xs font-semibold transition-colors">
-      <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Concluído
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Finalizado
     </button>
     <div class="w-px h-5 bg-white/20"></div>
     <button (click)="applyBulkDelete()"

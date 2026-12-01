@@ -41,6 +41,7 @@ export class TasksService {
     const grouped = {
       BACKLOG:     tasks.filter((t) => t.status === 'BACKLOG'),
       IN_PROGRESS: tasks.filter((t) => t.status === 'IN_PROGRESS'),
+      TESTING:     tasks.filter((t) => t.status === 'TESTING'),
       IN_REVIEW:   tasks.filter((t) => t.status === 'IN_REVIEW'),
       DONE:        tasks.filter((t) => t.status === 'DONE'),
     };
