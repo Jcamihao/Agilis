@@ -9,6 +9,7 @@ import { join } from 'path';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { CompanyScopeInterceptor } from './common/interceptors/company-scope.interceptor';
 import { TelemetryService } from './telemetry/telemetry.service';
 
 async function bootstrap() {
@@ -49,7 +50,8 @@ async function bootstrap() {
   );
 
   app.useGlobalFilters(new HttpExceptionFilter(app.get(TelemetryService)));
-  app.useGlobalInterceptors(new TransformInterceptor());
+  // Ordem importa: o escopo confere a alegação antes de qualquer handler rodar.
+  app.useGlobalInterceptors(new CompanyScopeInterceptor(), new TransformInterceptor());
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Agilis API')
