@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CompaniesService } from '../../core/services/companies.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
+import { ActiveCompanyService } from '../../core/services/active-company.service';
 import { Company } from '../../core/models';
 
 @Component({
@@ -21,6 +22,7 @@ export class CompaniesComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
+  readonly active = inject(ActiveCompanyService);
 
   loading = signal(true);
   saving = signal(false);
@@ -92,6 +94,11 @@ export class CompaniesComponent implements OnInit, OnDestroy {
     });
   }
 
+  useAsActive(company: Company) {
+    this.menuFor.set(null);
+    this.active.set(company.id, { reload: true });
+  }
+
   openManage(company: Company) {
     this.managingCompany.set(company);
     this.showManageModal.set(true);
@@ -125,16 +132,12 @@ export class CompaniesComponent implements OnInit, OnDestroy {
         this.showDeleteModal.set(false);
         this.deleting.set(false);
 
-        // Se era a empresa ativa da sessão (companies[0]), atualiza o perfil para
-        // topbar/sidebar apontarem para a próxima — senão o chip mostra empresa morta.
+        // D5: excluir a empresa ativa troca para a próxima automaticamente. O perfil
+        // perde a empresa; a chave de empresa ativa é limpa — currentCompanyId, sem
+        // valor salvo válido, cai na primeira restante.
+        this.active.forget(company.id);
         const list = this.auth.user()?.companies ?? [];
-        if (list[0]?.companyId === company.id) {
-          const next = list.find((uc) => uc.companyId !== company.id);
-          if (next) this.auth.refreshCompanies(next.companyId).subscribe({ error: () => undefined });
-          else this.auth.updateUser({ companies: [] });
-        } else {
-          this.auth.updateUser({ companies: list.filter((uc) => uc.companyId !== company.id) });
-        }
+        this.auth.updateUser({ companies: list.filter((uc) => uc.companyId !== company.id) });
         this.toast.success(`"${res.name}" excluída — ${res.projects} projetos, ${res.tasks} tarefas, ${res.members} membros removidos`);
       },
       error: (err) => {

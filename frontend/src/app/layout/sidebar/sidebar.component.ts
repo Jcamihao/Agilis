@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { ActiveCompanyService } from '../../core/services/active-company.service';
 
 interface NavItem {
   label: string;
@@ -35,7 +36,9 @@ export class SidebarComponent {
   private readonly auth = inject(AuthService);
   readonly themeSvc = inject(ThemeService);
   readonly user = this.auth.user;
-  readonly companyName = () => this.user()?.companies?.[0]?.company?.name;
+  // Empresa ativa da sessão (Fase 5): não é mais companies[0] fixo.
+  private readonly activeCompany = inject(ActiveCompanyService);
+  readonly companyName = this.activeCompany.name;
   readonly isAdmin = () => {
     const role = this.user()?.companies?.[0]?.role;
     return role === 'OWNER' || role === 'ADMIN';
