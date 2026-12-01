@@ -13,11 +13,7 @@ import { CurrentUser } from '../common/decorators/current-user.decorator';
 export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 
-  @Get('portfolio')
-  @ApiOperation({ summary: 'Visão executiva de portfolio de projetos' })
-  portfolio(@Query('companyId') companyId: string, @CurrentUser('id') userId: string) {
-    return this.projectsService.getPortfolio(companyId, userId);
-  }
+
 
   @Get()
   @ApiOperation({ summary: 'Listar projetos (companyId opcional; archived=true para arquivados)' })

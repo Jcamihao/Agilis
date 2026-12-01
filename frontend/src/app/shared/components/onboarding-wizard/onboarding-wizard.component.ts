@@ -155,7 +155,7 @@ export class OnboardingWizardComponent {
     this.finish();
   }
 
-  // Projeto de exemplo: dá ao piloto um Kanban, Portfolio e Insights populados
+  // Projeto de exemplo: dá ao piloto um Kanban e Insights populados
   // em < 2 minutos. Tudo editável/apagável como qualquer projeto real.
   async createSampleProject() {
     const companyId = this.createdCompanyId();
@@ -179,7 +179,7 @@ export class OnboardingWizardComponent {
         { title: 'Marque esta tarefa como concluída',             status: 'DONE',        priority: 'MEDIUM' },
         { title: 'Crie uma tarefa nova e defina o responsável',   status: 'BACKLOG',     priority: 'MEDIUM', dueDate: inDays(2) },
         { title: 'Convide sua equipe pelo link ou QR code',       status: 'BACKLOG',     priority: 'HIGH',   dueDate: inDays(5) },
-        { title: 'Abra o Portfolio Executivo e os Insights',      status: 'BACKLOG',     priority: 'LOW',    dueDate: inDays(7) },
+        { title: 'Abra os Insights e veja o que precisa de atenção', status: 'BACKLOG',     priority: 'LOW',    dueDate: inDays(7) },
         { title: 'Descreva seu primeiro projeto real',            status: 'IN_REVIEW',   priority: 'LOW' },
       ];
       for (const t of tarefas) {
