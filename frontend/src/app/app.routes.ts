@@ -83,6 +83,11 @@ export const routes: Routes = [
         title: 'Configurações do Projeto — Agilis',
       },
       {
+        path: 'kanban',
+        loadComponent: () => import('./features/team-kanban/team-kanban.component').then((m) => m.TeamKanbanComponent),
+        title: 'Kanban da Equipe — Agilis',
+      },
+      {
         path: 'my-tasks',
         loadComponent: () => import('./features/my-tasks/my-tasks.component').then((m) => m.MyTasksComponent),
         title: 'Minhas Tarefas — Agilis',

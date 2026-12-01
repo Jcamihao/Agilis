@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Patch, Delete, Body, Param, Query, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Put, Patch, Delete, Body, Param, Query, UseGuards, HttpCode, HttpStatus, DefaultValuePipe, ParseIntPipe } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto, UpdateTaskDto, MoveTaskDto, CreateSubtaskDto, BulkUpdateTasksDto } from './dto/create-task.dto';
@@ -16,6 +16,22 @@ export class TasksController {
   @ApiOperation({ summary: 'Buscar tarefas do kanban por projeto' })
   findKanban(@Param('projectId') projectId: string, @CurrentUser('id') userId: string) {
     return this.tasksService.findByProject(projectId, userId);
+  }
+
+  @Get('company-board/:status')
+  @ApiOperation({ summary: 'Kanban da equipe: uma coluna da empresa, paginada (sem companyId = Geral)' })
+  findCompanyColumn(
+    @Param('status') status: string,
+    @CurrentUser('id') userId: string,
+    @Query('companyId') companyId?: string,
+    @Query('projectId') projectId?: string,
+    @Query('teamId') teamId?: string,
+    @Query('assigneeId') assigneeId?: string,
+    @Query('priority') priority?: string,
+    @Query('page', new DefaultValuePipe(0), ParseIntPipe) page?: number,
+    @Query('size', new DefaultValuePipe(50), ParseIntPipe) size?: number,
+  ) {
+    return this.tasksService.findCompanyColumn(userId, status, { companyId, projectId, teamId, assigneeId, priority, page, size });
   }
 
   @Get('my-tasks')

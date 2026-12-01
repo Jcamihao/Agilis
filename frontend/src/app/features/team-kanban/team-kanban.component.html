@@ -1,0 +1,110 @@
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+      <h1 class="ag-page-title">Kanban da Equipe</h1>
+      <p class="ag-page-subtitle">Todo o trabalho da empresa nas 5 etapas — filtro por projeto, equipe, responsável e prioridade.</p>
+    </div>
+    <app-company-filter (change)="onCompanyScoped($event)" />
+  </div>
+
+  <!-- Filtros -->
+  <div class="bg-[rgb(var(--c-surface))] rounded-xl border border-[rgb(var(--c-border) / 0.08)] shadow-sm p-2 flex flex-wrap items-center gap-2">
+    <select class="text-[13px] px-2 py-1.5 rounded-lg outline-none max-w-[180px]"
+            style="background: rgb(var(--c-border) / 0.05); border: 1px solid rgb(var(--c-border) / 0.12); color: rgb(var(--c-text));"
+            [value]="filterProject() ?? ''"
+            (change)="onFilterChange('project', $any($event.target).value || undefined)">
+      <option value="">Todos os projetos</option>
+      @for (p of projects(); track p.id) {
+        <option [value]="p.id">{{ p.name }}</option>
+      }
+    </select>
+
+    <select class="text-[13px] px-2 py-1.5 rounded-lg outline-none max-w-[160px]"
+            style="background: rgb(var(--c-border) / 0.05); border: 1px solid rgb(var(--c-border) / 0.12); color: rgb(var(--c-text));"
+            [value]="filterTeam() ?? ''"
+            (change)="onFilterChange('team', $any($event.target).value || undefined)">
+      <option value="">Todas as equipes</option>
+      @for (t of teams(); track t.id) {
+        <option [value]="t.id">{{ t.name }}</option>
+      }
+    </select>
+
+    <select class="text-[13px] px-2 py-1.5 rounded-lg outline-none max-w-[170px]"
+            style="background: rgb(var(--c-border) / 0.05); border: 1px solid rgb(var(--c-border) / 0.12); color: rgb(var(--c-text));"
+            [value]="filterAssignee() ?? ''"
+            (change)="onFilterChange('assignee', $any($event.target).value || undefined)">
+      <option value="">Todos os responsáveis</option>
+      @for (m of members(); track m.id) {
+        <option [value]="m.id">{{ m.name }}</option>
+      }
+    </select>
+
+    <select class="text-[13px] px-2 py-1.5 rounded-lg outline-none max-w-[140px]"
+            style="background: rgb(var(--c-border) / 0.05); border: 1px solid rgb(var(--c-border) / 0.12); color: rgb(var(--c-text));"
+            [value]="filterPriority() ?? ''"
+            (change)="onFilterChange('priority', $any($event.target).value || undefined)">
+      <option value="">Todas as prioridades</option>
+      @for (p of priorityOptions; track p.key) {
+        <option [value]="p.key">{{ p.label }}</option>
+      }
+    </select>
+
+    @if (hasFilters()) {
+      <button (click)="clearFilters()" class="text-xs text-red-500 hover:text-red-700 flex items-center gap-1 transition-colors">
+        <span class="material-symbols-rounded text-sm">close</span>
+        Limpar
+      </button>
+    }
+    @if (activeCompany.general() && !companyFilter()) {
+      <span class="text-[11px] font-semibold uppercase tracking-wider ml-auto" style="color: rgb(var(--c-500));">
+        <span class="material-symbols-rounded text-sm align-middle">all_inclusive</span> somando todas as empresas
+      </span>
+    }
+  </div>
+
+  <!-- Board -->
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-3 items-start">
+    @for (column of columns(); track column.key) {
+      <div class="bg-[rgb(var(--c-surface))] rounded-xl border border-[rgb(var(--c-border) / 0.07)] p-2 flex flex-col min-h-[200px]">
+        <div class="flex items-center justify-between px-1.5 pb-2">
+          <span class="text-[12px] font-semibold uppercase tracking-wider" style="color: rgb(var(--c-500));">{{ column.label }}</span>
+          <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md" style="background: rgb(var(--c-border) / 0.08); color: rgb(var(--c-500));">{{ column.total }}</span>
+        </div>
+        <div class="flex flex-col gap-2 min-h-[120px]"
+             [id]="'team-' + column.key"
+             cdkDropList
+             [cdkDropListData]="column.items"
+             [cdkDropListConnectedTo]="connectedTo"
+             (cdkDropListDropped)="onDrop($event, column)">
+          @for (task of column.items; track task.id) {
+            <div class="relative" cdkDrag [cdkDragData]="task" [cdkDragDisabled]="!canDrag(task)">
+              <div *cdkDragPlaceholder class="bg-primary-50 border-2 border-dashed border-primary-200 rounded-xl min-h-[92px]"></div>
+              <div class="rounded-xl p-3.5 border border-[rgb(var(--c-border) / 0.07)] bg-[rgb(var(--c-surface))] transition-shadow hover:shadow-md"
+                   [class.cursor-grab]="canDrag(task)"
+                   [class.cursor-not-allowed]="!canDrag(task)"
+                   [title]="canDrag(task) ? '' : 'Só o responsável, quem criou, OWNER ou ADMIN movem esta tarefa'">
+                <app-kanban-card [task]="task"
+                                 [showProject]="true"
+                                 [showCompany]="activeCompany.general()"
+                                 [showAssignee]="true" />
+              </div>
+            </div>
+          } @empty {
+            <div class="flex-1 flex items-center justify-center py-6 text-xs text-slate-300 select-none">
+              @if (column.loading) { Carregando… } @else if (column.total === 0) { Nada aqui } @else { Carregue mais abaixo }
+            </div>
+          }
+        </div>
+        @if (column.items.length < column.total) {
+          <button (click)="loadMore(column)" [disabled]="column.loading"
+                  class="mt-2 w-full text-[12px] font-semibold py-1.5 rounded-lg transition-colors disabled:opacity-50"
+                  style="background: rgb(var(--c-border) / 0.06); color: rgb(var(--c-500));">
+            {{ column.loading ? 'Carregando…' : 'Carregar mais (' + (column.total - column.items.length) + ')' }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+</div>
