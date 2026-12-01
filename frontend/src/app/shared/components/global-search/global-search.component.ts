@@ -44,10 +44,10 @@ export class GlobalSearchComponent implements OnInit, OnDestroy {
     LOW: 'Baixa', MEDIUM: 'Média', HIGH: 'Alta', CRITICAL: 'Crítica',
   };
   readonly STATUS_LABEL: Record<string, string> = {
-    BACKLOG: 'Backlog', IN_PROGRESS: 'Em Progresso', IN_REVIEW: 'Em Revisão', DONE: 'Concluído',
+    BACKLOG: 'Backlog', IN_PROGRESS: 'Em dev', TESTING: 'Testes', IN_REVIEW: 'Validação', DONE: 'Finalizado',
   };
   readonly STATUS_COLOR: Record<string, string> = {
-    BACKLOG: '#94a3b8', IN_PROGRESS: '#4648d4', IN_REVIEW: '#8b5cf6', DONE: '#10b981',
+    BACKLOG: '#94a3b8', IN_PROGRESS: '#4648d4', TESTING: '#f59e0b', IN_REVIEW: '#8b5cf6', DONE: '#10b981',
   };
 
   ngOnInit() {

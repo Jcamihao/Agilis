@@ -206,8 +206,8 @@ export class NotificationListenerService {
 
   private statusLabel(s: string) {
     const map: Record<string, string> = {
-      BACKLOG: 'Backlog', IN_PROGRESS: 'Em andamento',
-      IN_REVIEW: 'Em revisão', DONE: 'Concluído',
+      BACKLOG: 'Backlog', IN_PROGRESS: 'Em dev',
+      TESTING: 'Testes', IN_REVIEW: 'Validação', DONE: 'Finalizado',
     };
     return map[s] ?? s;
   }

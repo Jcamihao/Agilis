@@ -133,9 +133,10 @@ export class KanbanComponent implements OnInit {
 
   readonly DEFAULT_COLUMNS: Record<string, string> = {
     BACKLOG:     'Backlog',
-    IN_PROGRESS: 'Em Progresso',
-    IN_REVIEW:   'Em Revisão',
-    DONE:        'Concluído',
+    IN_PROGRESS: 'Em dev',
+    TESTING:     'Testes',
+    IN_REVIEW:   'Validação',
+    DONE:        'Finalizado',
   };
 
   columnLabels = signal<Record<string, string>>({ ...this.DEFAULT_COLUMNS });
@@ -153,12 +154,13 @@ export class KanbanComponent implements OnInit {
 
   columns = signal<Column[]>([
     { key: 'BACKLOG',     label: 'Backlog',      icon: 'circle',       color: '#94a3b8', tasks: [] },
-    { key: 'IN_PROGRESS', label: 'Em Progresso', icon: 'autorenew',    color: '#4648d4', tasks: [] },
-    { key: 'IN_REVIEW',   label: 'Em Revisão',   icon: 'rate_review',  color: '#8b5cf6', tasks: [] },
-    { key: 'DONE',        label: 'Concluído',    icon: 'check_circle', color: '#10b981', tasks: [] },
+    { key: 'IN_PROGRESS', label: 'Em dev',       icon: 'autorenew',    color: '#4648d4', tasks: [] },
+    { key: 'TESTING',     label: 'Testes',       icon: 'science',      color: '#f59e0b', tasks: [] },
+    { key: 'IN_REVIEW',   label: 'Validação',    icon: 'rate_review',  color: '#8b5cf6', tasks: [] },
+    { key: 'DONE',        label: 'Finalizado',   icon: 'check_circle', color: '#10b981', tasks: [] },
   ]);
 
-  connectedLists: TaskStatus[] = ['BACKLOG', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'];
+  connectedLists: TaskStatus[] = ['BACKLOG', 'IN_PROGRESS', 'TESTING', 'IN_REVIEW', 'DONE'];
 
   statusOptions   = Object.entries(TASK_STATUS_CONFIG).map(([k, v]) => ({ key: k as TaskStatus, label: v.label }));
   priorityOptions = Object.entries(PRIORITY_CONFIG).map(([k, v])    => ({ key: k as Priority,   label: v.label }));

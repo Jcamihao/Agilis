@@ -39,7 +39,7 @@ export class InsightsService {
       this.prisma.task.findMany({
         where: {
           project: { companyId },
-          status: { in: ['IN_PROGRESS', 'IN_REVIEW'] },
+          status: { in: ['IN_PROGRESS', 'TESTING', 'IN_REVIEW'] },
           updatedAt: { lt: new Date(Date.now() - 7 * 86_400_000) },
         },
         include: { project: { select: { id: true, name: true } }, assignee: { select: { name: true } } },

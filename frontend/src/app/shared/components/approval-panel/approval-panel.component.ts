@@ -37,8 +37,9 @@ export class ApprovalPanelComponent implements OnInit {
   targetStatus   = signal('DONE');
 
   readonly STATUS_OPTIONS = [
-    { value: 'IN_REVIEW', label: 'Em Revisão' },
-    { value: 'DONE',      label: 'Concluído' },
+    { value: 'TESTING',   label: 'Testes' },
+    { value: 'IN_REVIEW', label: 'Validação' },
+    { value: 'DONE',      label: 'Finalizado' },
   ];
 
   readonly currentPending = signal<TaskApproval | null>(null);

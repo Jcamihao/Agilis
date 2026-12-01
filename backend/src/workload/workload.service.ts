@@ -124,7 +124,7 @@ export class WorkloadService {
       this.prisma.task.count({ where: { ...taskWhere, status: { not: 'DONE' } } }),
       this.prisma.task.count({ where: { ...taskWhere, status: { not: 'DONE' }, dueDate: { lt: now } } }),
       this.prisma.task.count({ where: { ...taskWhere, status: { not: 'DONE' }, dueDate: { gte: now, lte: in7days } } }),
-      this.prisma.task.count({ where: { ...taskWhere, status: 'IN_PROGRESS' } }),
+      this.prisma.task.count({ where: { ...taskWhere, status: { in: ['IN_PROGRESS', 'TESTING', 'IN_REVIEW'] } } }),
       this.prisma.task.count({ where: { ...taskWhere, status: 'BACKLOG' } }),
       this.prisma.task.count({ where: { assigneeId: user.id, project: { companyId }, status: 'DONE' } }),
       this.prisma.timeEntry.aggregate({

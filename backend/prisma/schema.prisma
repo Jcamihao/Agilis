@@ -19,6 +19,7 @@ enum Priority {
 enum TaskStatus {
   BACKLOG
   IN_PROGRESS
+  TESTING
   IN_REVIEW
   DONE
 }
