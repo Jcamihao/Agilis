@@ -87,6 +87,7 @@ Ordem de execução: 1 → 2 → 3 → … → 16. A 7 (status) vem antes da imp
 - **Pronto quando:** testes de isolamento A/B (A não lê B, cabeçalho forjado, cabeçalho ausente), integração em banco descartável, mutantes mortos.
 
 #### Fase 4 — Excluir empresa
+- **Status (2026-11-26):** implementada fora de ordem na branch `feature/empresa-excluir` (`193cecb`), NÃO mergeada; versão e merge ficam para a vez da fase, e o D1/D5 precisam da batida do dono (interpretações no relatório `.superpowers/sdd/empresa-excluir/relatorio.md`).
 - **Branch:** `feature/empresa-excluir`
 - **Objetivo:** o dono apaga uma empresa pela tela Empresas.
 - **Entrega:** `DELETE /companies/:id` conforme D1 (só OWNER, confirmação pelo nome, bloqueio da última empresa, transação) com **recibo** das contagens apagadas; ação "Excluir" no menu "..." do cartão.

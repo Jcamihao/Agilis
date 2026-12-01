@@ -65,8 +65,6 @@ export class SidebarComponent {
       key: 'intel',
       label: 'Inteligência',
       items: [
-        { label: 'Portfolio Executivo', icon: 'account_tree',     route: '/portfolio' },
-        { label: 'Assistente IA',     icon: 'smart_toy',        route: '/ia' },
         { label: 'Insights',          icon: 'tips_and_updates', route: '/insights' },
         { label: 'Carga de Trabalho', icon: 'heatmap',          route: '/workload' },
       ],

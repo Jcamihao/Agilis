@@ -99,16 +99,6 @@ export const routes: Routes = [
         title: 'Notificações — Agilis',
       },
       {
-        path: 'portfolio',
-        loadComponent: () => import('./features/portfolio/portfolio.component').then((m) => m.PortfolioComponent),
-        title: 'Portfolio Executivo — Agilis',
-      },
-      {
-        path: 'ia',
-        loadComponent: () => import('./features/ia/ia.component').then((m) => m.IaComponent),
-        title: 'Assistente IA — Agilis',
-      },
-      {
         path: 'workload',
         loadComponent: () => import('./features/workload/workload.component').then((m) => m.WorkloadComponent),
         title: 'Carga de Trabalho — Agilis',

@@ -1,6 +1,6 @@
 # Agilis — Plataforma de Gestão Operacional
 
-Plataforma moderna de gestão operacional inspirada em ClickUp, Linear, Jira e Notion. Multi-tenant, full-stack, com IA embarcada.
+Plataforma moderna de gestão operacional inspirada em ClickUp, Linear, Jira e Notion. Multi-tenant, full-stack.
 
 ## Stack
 
@@ -8,7 +8,7 @@ Plataforma moderna de gestão operacional inspirada em ClickUp, Linear, Jira e N
 |--------|------------|
 | **Backend** | NestJS 10 · Prisma 5 · PostgreSQL · Redis · JWT |
 | **Frontend** | Angular 20 · TailwindCSS · Angular CDK |
-| **IA** | Selah IA (serviço interno da codeStage; prompts, provedor e modelo ficam lá) |
+| **IA** | Selah IA (serviço interno da codeStage) — só no rebalanceamento do Workload; telas de IA saíram na v3.17.0 |
 | **Infra** | Docker Compose · PostgreSQL · Redis |
 
 ## Início Rápido
@@ -51,9 +51,6 @@ npm run dev
 - **Time Tracking** — apontamento de horas por tarefa + registro de ponto (entrada/saída)
 
 ### Inteligência & Analytics
-- **Assistente IA** — chat via Selah IA, contexto do workspace em tempo real, resumo de projetos/tarefas, plano de ação, gargalos, sugestão de responsável
-- **Portfolio Executivo** (`/portfolio`) — visão consolidada de todos os projetos: progresso %, velocidade, previsão de entrega, sortável/buscável
-- **Brief Estratégico IA** — análise estruturada gerada por IA (Resumo Executivo, Riscos, Oportunidades, Recomendações) com métricas consolidadas
 - **Insights** — alertas automáticos (CRON horário): tarefas atrasadas, estagnação, backlog excessivo, tarefas urgentes sem responsável
 - **Workload** — carga de trabalho por membro (14 dias), sugestão de rebalanceamento via IA
 
@@ -62,7 +59,7 @@ npm run dev
 - **Relatórios** (CSV / Excel / PDF) — Tarefas, Produtividade, Time Tracking
 
 ### Onboarding
-- **Wizard de Primeiro Acesso** — 3 passos guiados: criar empresa → projeto → primeira tarefa, com opção "Criar com projeto de exemplo" (projeto "Primeiros passos" já populado para o Portfolio acender no piloto)
+- **Wizard de Primeiro Acesso** — 3 passos guiados: criar empresa → projeto → primeira tarefa, com opção "Criar com projeto de exemplo" (projeto "Primeiros passos" já populado para o Kanban acender no piloto)
 
 ---
 
@@ -72,12 +69,12 @@ npm run dev
 Agilis/
 ├── backend/                    # NestJS API
 │   ├── src/
-│   │   ├── ai/                 # Cliente do Selah IA + conversas, resumos, gargalos e brief estratégico
+│   │   ├── ai/                 # Cliente do Selah IA (Workload) + medição de custo
 │   │   ├── auth/               # JWT + guards, recuperação de senha
 │   │   ├── calendar/           # Calendário + exportação iCal
 │   │   ├── companies/          # Multi-tenant
 │   │   ├── insights/           # Insights CRON horário
-│   │   ├── projects/           # Projetos + portfolio + forecast
+│   │   ├── projects/           # Projetos + forecast
 │   │   ├── reports/            # CSV/Excel: tarefas, produtividade, time
 │   │   ├── search/             # Busca global
 │   │   ├── sprints/            # Sprint planning + burndown
@@ -92,7 +89,7 @@ Agilis/
 │
 ├── frontend/                   # Angular 20
 │   └── src/app/
-│       ├── features/           # Páginas (kanban, dashboard, portfolio, …)
+│       ├── features/           # Páginas (kanban, dashboard, workload, …)
 │       ├── shared/components/  # GlobalSearch, OnboardingWizard, …
 │       ├── core/
 │       │   ├── services/       # Services para todos os módulos
@@ -122,9 +119,11 @@ npm run infra:logs       # Ver logs de todos os containers
 
 ## Versão
 
-**v3.16.1** — Menu de ações da tela Membros não fica mais cortado.
+**v3.18.0** — O backend passou a conferir a empresa de cada requisição.
 
 Changelog:
+- **v3.18.0** — Fase 3 (empresa ativa confiável): a empresa da requisição agora pode vir do cabeçalho `X-Company-Id` — o backend confere a adesão e responde 403 quando é empresa alheia; sem o cabeçalho segue valendo a primeira empresa do usuário (padrão histórico até a Fase 5 mandar o cabeçalho em tudo). Um interceptor global passou a recusar (403) qualquer `companyId` no query ou body que não seja empresa do usuário — fecha de uma vez a confiança cega nos parâmetros que search, workload, calendar, insights, task-templates e reports tinham. Testado em banco descartável com dois usuários e duas empresas: isolamento A/B, query forjada, cabeçalho forjado (403, não 401) e cabeçalho próprio.
+- **v3.17.0** — Foco pedido pelo dono (plano empresa-ativa, Fase 2): as duas telas e tudo que só elas usavam — front (`features/ia`, `features/portfolio`, `ai.service`, `portfolio.service`, rotas `/ia` e `/portfolio`, itens da sidebar, texto do onboarding), back (`GET /projects/portfolio` e os endpoints de IA chat/conversas/resumo/plano de ação/gargalos/brief) e a landing, que parou de prometer o que não existe. **Mantidos de propósito:** cliente Selah (Workload usa o rebalanceamento), medição de custo (`ai_usage_logs`, `GET /ai/usage`) e as tabelas `ai_conversations`/`ai_messages` vazias de uso — DROP só com decisão do dono (D6).
 - **v3.16.1** — O menu "⋮" da lista de membros abre sem corte (continha `overflow-hidden` no contêiner). Correção de UI sem mudança de comportamento. *Obs.: este release foi commitado sem o bump de versão e sem esta linha — o registro foi restaurado depois; a versão em `package.json` estava defasada em 3.16.0.*
 - **v3.16.0** — Instrumento do fundador (não é a auditoria da v3.7.0 de volta — nada disso aparece para o tenant). Três peças: (1) **Erros persistentes** — todo 5xx do backend e todo erro não tratado do front (ErrorHandler global) são gravados em `error_logs` com dedupe de 60s por assinatura, em vez de só no log do container; (2) **Eventos de uso** — os 4 módulos sob observação (Campos Personalizados, Templates, Equipes, Aprovações) mais convite e onboarding emitem eventos contados em `product_events` — é o dado que decide o corte no dia 60; (3) **Health check** `GET /api/v1/telemetry/health` (público, 200 = API + banco; 503 quando o banco cai) para o Kuma monitorar — uptime deixa de ser silêncio. Nova página **Diagnóstico** (só OWNER/ADMIN): erros agrupados por mensagem com contador e "visto há X", uso por módulo com última ocorrência, e IA consolidada. Migrations `20261126120000_add_telemetry`. Verificado vivo: dedupe, allowlist de eventos, agregação e health com banco em pé
 - **v3.15.2** — O nome da empresa ativa ganhou um chip no topo (ao lado da busca), visível em todas as telas. Antes só aparecia na sidebar, que no mobile é gaveta fechada: no celular ninguém via em qual empresa estava. Limite conhecido segue: o app usa a primeira empresa do usuário, sem seletor

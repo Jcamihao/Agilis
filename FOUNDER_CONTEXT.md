@@ -7,20 +7,20 @@ Contexto de negócio do Agilis. Atualizado em 2026-11-26 para o produto v3.15.2 
 - **Produto:** Agilis, SaaS B2B multiempresa de gestão de projetos e tarefas da codeStage.
 - **Cliente inicial:** gestor de operações, PMO, head de produto ou CTO de empresa brasileira com 10 a 60 pessoas, três ou mais projetos ativos e uso atual de Trello, planilhas ou ClickUp.
 - **Problema:** esse gestor descobre atrasos e gargalos perguntando no grupo e juntando status manualmente.
-- **Proposta de valor atual:** reunir tarefas, prazos e responsáveis e transformar esses dados em Portfolio Executivo, Insights automáticos e análises da IA em português. A promessa é dar visão de onde agir, não substituir o trabalho do time.
+- **Proposta de valor atual:** reunir tarefas, prazos e responsáveis e transformar esses dados em Insights automáticos, Carga de Trabalho e relatórios exportáveis. A promessa é dar visão de onde agir, não substituir o trabalho do time.
 - **Tom:** direto, prático, confiável, sem jargão corporativo. Usar “projeto”, “entrega”, “prazo”, “gargalo” e “visão executiva”. Evitar “revolucionário”, “all-in-one” e promessas sem evidência.
 
 ## Produto real em v3.15.2
 
-Kanban, lista, calendário com iCal, sprints e burndown, tarefas recorrentes, time tracking, busca global com buscas recentes, Portfolio Executivo com score de risco, Assistente IA via Selah IA, Brief Estratégico, Insights automáticos (incluindo conflito de prazos), Workload com navegação de semana, relatórios CSV/Excel/PDF e wizard de onboarding com projeto de exemplo. Interface responsiva para celular. Convite de membros somente por link ou QR code, com validade de 1, 7 ou 30 dias; o convidado entra como membro. Recuperação de senha por e-mail existe desde a v3.12.0.
+Kanban, lista, calendário com iCal, sprints e burndown, tarefas recorrentes, time tracking, busca global com buscas recentes, Insights automáticos (incluindo conflito de prazos), Workload com navegação de semana, relatórios CSV/Excel/PDF e wizard de onboarding com projeto de exemplo. Interface responsiva para celular. Convite de membros somente por link ou QR code, com validade de 1, 7 ou 30 dias; o convidado entra como membro. Recuperação de senha por e-mail existe desde a v3.12.0.
 
 Automações saíram do produto na v3.11.0 (corte YAGNI: motor sem tração no ICP, custo de suporte alto para fundador solo). Não entra em nenhuma oferta.
 
 **Sob observação até o dia 60 do piloto** (existem no app, decisão de corte com dado, não agora): Campos Personalizados, Templates de Tarefa, página Equipes, Aprovações.
 
-**Limites que afetam piloto:** a sessão usa uma empresa só, sem seletor (a empresa ativa agora aparece no topo, mas trocar não existe). A produção está na v3.10.4 desde o deploy de 2026-11-16 (verificado); tudo que saiu da v3.11 à v3.15.2 está commitado na master local e ainda precisa de push + deploy — na produção de hoje ainda não há recuperação de senha nem e-mails reais, e a IA está desligada por falta de chave no Selah IA (registro de sessões anteriores, não reconferido).
+**Limites que afetam piloto:** a sessão usa uma empresa só, sem seletor (a empresa ativa agora aparece no topo, mas trocar não existe). A produção recebeu o deploy da v3.16.x via agente da VPS do dono em 2026-11-26, mas o resultado não foi registrado no repositório — confirmar o estado da produção antes de assumir qualquer versão.
 
-Health Score, OKRs, auditoria, webhooks, chat, portal do cliente, intake forms, wiki e Gantt não fazem parte do produto. Nunca devem aparecer como promessa de venda, diferencial ou item de plano.
+Assistente IA, Brief Estratégico e Portfólio Executivo saíram do produto na v3.17.0 (decisão de foco do dono; as tabelas de conversa seguem no banco sem uso até o dono decidir o DROP — D6 do plano). Health Score, OKRs, auditoria, webhooks, chat, portal do cliente, intake forms, wiki e Gantt não fazem parte do produto. Nunca devem aparecer como promessa de venda, diferencial ou item de plano.
 
 ## Estágio e metas
 
@@ -34,7 +34,7 @@ Health Score, OKRs, auditoria, webhooks, chat, portal do cliente, intake forms, 
 
 - **Alternativas percebidas:** Trello, ClickUp, Asana, monday.com, Linear, Jira e planilhas.
 - **Posição a testar:** visão executiva em português para times que já têm trabalho espalhado, sem forçar uma ferramenta de engenharia pesada.
-- **Risco:** IA e Portfolio só viram diferencial se os primeiros times tomarem decisões com eles. Não alegar diferenciação comprovada antes de entrevistas e uso real.
+- **Risco:** Insights e Carga de Trabalho só viram diferencial se os primeiros times tomarem decisões com eles. Não alegar diferenciação comprovada antes de entrevistas e uso real.
 
 ## Oferta inicial e preço
 
