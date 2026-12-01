@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { memberCompanyIds } from '../common/company-scope';
 import * as crypto from 'crypto';
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -11,13 +12,16 @@ const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.ge
 export class CalendarService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getRange(companyId: string, userId: string, startDate: string, endDate: string) {
+  async getRange(companyId: string | undefined, userId: string, startDate: string, endDate: string) {
+    // Geral (Fase 6): sem companyId, agregam as empresas do usuário (adesões do banco);
+    // a empresa vai no payload de cada tarefa para o calendário etiquetar.
+    const scope = companyId ? [companyId] : await memberCompanyIds(this.prisma, userId);
     const start = startOfDay(new Date(startDate));
     const end = endOfDay(new Date(endDate));
 
     const tasks = await this.prisma.task.findMany({
       where: {
-        project: { companyId },
+        project: { companyId: { in: scope } },
         dueDate: { gte: start, lte: end },
         OR: [
           { assigneeId: userId },
@@ -25,7 +29,7 @@ export class CalendarService {
         ],
       },
       include: {
-        project: { select: { id: true, name: true, color: true } },
+        project: { select: { id: true, name: true, color: true, company: { select: { id: true, name: true } } } },
         assignee: { select: { id: true, name: true, avatarUrl: true } },
       },
       orderBy: { dueDate: 'asc' },

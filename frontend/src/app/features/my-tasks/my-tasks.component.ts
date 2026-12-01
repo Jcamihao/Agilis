@@ -7,18 +7,22 @@ import { TasksService } from '../../core/services/tasks.service';
 import { ProjectsService } from '../../core/services/projects.service';
 import { Task, PRIORITY_CONFIG, TASK_STATUS_CONFIG, TaskStatus, Priority, Project } from '../../core/models';
 import { formatDate } from '../../core/utils/format';
+import { ActiveCompanyService } from '../../core/services/active-company.service';
+import { CompanyFilterComponent } from '../../shared/components/company-filter/company-filter.component';
 
 @Component({
   selector: 'ag-my-tasks',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, CompanyFilterComponent],
   templateUrl: './my-tasks.component.html'
 })
 export class MyTasksComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly tasksService = inject(TasksService);
   private readonly projectsService = inject(ProjectsService);
+  readonly activeCompany = inject(ActiveCompanyService);
+  companyFilter = signal<string | undefined>(undefined);
   private readonly fb = inject(FormBuilder);
 
   // ── State ──────────────────────────────────────────────────────────────────
@@ -68,18 +72,28 @@ export class MyTasksComponent implements OnInit {
 
   // ── Lifecycle ──────────────────────────────────────────────────────────────
   ngOnInit() {
-    const companyId = this.auth.currentCompanyId();
-    this.tasksService.getMyTasks(companyId).subscribe({
-      next: (data) => { this.tasks.set(data); this.loading.set(false); },
-      error: () => this.loading.set(false),
-    });
-    if (companyId) {
-      this.projectsService.getAll(companyId).subscribe({ next: (data) => this.projects.set(data) });
-    }
+    this.loadAll();
     document.addEventListener('click', () => {
       this.openDropdown.set(null);
       this.openMenuId.set(null);
     });
+  }
+
+  /** Fase 6 (Geral): sem filtro a lista agrega as empresas do usuário; o filtro isola. */
+  loadAll() {
+    const companyId = this.companyFilter() ?? this.auth.currentCompanyId();
+    this.tasksService.getMyTasks(companyId).subscribe({
+      next: (data) => { this.tasks.set(data); this.loading.set(false); },
+      error: () => this.loading.set(false),
+    });
+    // Em Geral sem filtro, os projetos de todas as empresas alimentam filtro e criação
+    // (o formulário de criação escolhe a empresa junto com o projeto — D4).
+    this.projectsService.getAll(companyId).subscribe({ next: (data) => this.projects.set(data) });
+  }
+
+  onCompanyFilter(companyId?: string) {
+    this.companyFilter.set(companyId);
+    this.loadAll();
   }
 
   // ── CRUD ───────────────────────────────────────────────────────────────────

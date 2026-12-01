@@ -45,6 +45,12 @@ export class CompaniesController {
     return this.companiesService.remove(id, userId);
   }
 
+  @Get('dashboard/aggregate')
+  @ApiOperation({ summary: 'Estatísticas do dashboard no Modo Geral (todas as empresas do usuário)' })
+  getDashboardAggregate(@CurrentUser('id') userId: string) {
+    return this.companiesService.getDashboardStatsAll(userId);
+  }
+
   @Get(':id/dashboard')
   @ApiOperation({ summary: 'Estatísticas do dashboard' })
   getDashboard(@Param('id') id: string, @CurrentUser('id') userId: string) {

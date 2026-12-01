@@ -12,6 +12,8 @@ export const companyHeaderInterceptor: HttpInterceptorFn = (req, next) => {
   let userId: string | undefined;
   try { userId = JSON.parse(localStorage.getItem('agilis_user') ?? '')?.id; } catch { /* sem sessão */ }
   const saved = readActiveCompanyId(userId);
-  if (!saved) return next(req);
+  // 'ALL' é o Modo Geral: cabeçalho nenhum (as leituras agregadas omitem companyId;
+  // criações em Geral mandam a empresa escolhida no formulário — D4).
+  if (!saved || saved === 'ALL') return next(req);
   return next(req.clone({ setHeaders: { 'X-Company-Id': saved } }));
 };

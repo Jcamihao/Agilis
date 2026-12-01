@@ -4,6 +4,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { CalendarService } from '../../core/services/calendar.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ActiveCompanyService } from '../../core/services/active-company.service';
+import { CompanyFilterComponent } from '../../shared/components/company-filter/company-filter.component';
 import { Task, PRIORITY_CONFIG, TASK_STATUS_CONFIG } from '../../core/models';
 import {
   startOfMonth, endOfMonth, startOfWeek, endOfWeek,
@@ -26,13 +28,15 @@ interface CalendarCell {
   selector: 'ag-calendar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [CommonModule, CompanyFilterComponent],
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.scss']
 })
 export class CalendarComponent implements OnInit {
   private readonly calendarService = inject(CalendarService);
   private readonly auth = inject(AuthService);
+  readonly activeCompany = inject(ActiveCompanyService);
+  companyFilter = signal<string | undefined>(undefined);
 
   readonly PRIORITY_CONFIG = PRIORITY_CONFIG;
   readonly STATUS_CONFIG = TASK_STATUS_CONFIG;
@@ -104,8 +108,10 @@ export class CalendarComponent implements OnInit {
 
   load() {
     this.loading.set(true);
-    const companyId = this.auth.currentCompanyId();
-    if (!companyId) { this.loading.set(false); return; }
+    // Fase 6 (Geral): sem filtro nem empresa específica, o range agrega as empresas do
+    // usuário (backend soma pelas adesões); "Próximas" e o iCal são por empresa.
+    const companyId = this.companyFilter() ?? this.auth.currentCompanyId();
+    if (!companyId && !this.activeCompany.general()) { this.loading.set(false); return; }
 
     const d = this.currentDate();
     let start: Date, end: Date;
@@ -131,10 +137,14 @@ export class CalendarComponent implements OnInit {
         error: () => this.loading.set(false),
       });
 
-    // Load upcoming (independent)
-    this.calendarService.getUpcoming(companyId, 7).subscribe({
-      next: (tasks) => this.upcomingTasks.set(tasks),
-    });
+    // Load upcoming (independent) — por empresa; em Geral sem filtro fica vazio
+    if (companyId) {
+      this.calendarService.getUpcoming(companyId, 7).subscribe({
+        next: (tasks) => this.upcomingTasks.set(tasks),
+      });
+    } else {
+      this.upcomingTasks.set([]);
+    }
   }
 
   navigate(dir: 1 | -1) {
@@ -166,8 +176,18 @@ export class CalendarComponent implements OnInit {
   }
 
   downloadIcal() {
-    const companyId = this.auth.currentCompanyId();
+    const companyId = this.companyFilter() ?? this.auth.currentCompanyId();
     if (companyId) this.calendarService.downloadIcal(companyId);
+  }
+
+  onCompanyFilter(companyId?: string) {
+    this.companyFilter.set(companyId);
+    this.load();
+  }
+
+  /** Etiqueta da empresa no item (Fase 6): só tem valor em Geral. */
+  companyLabel(task: Task): string {
+    return task.project?.company?.name ?? '';
   }
 
   private getTasksForDay(date: Date): Task[] {

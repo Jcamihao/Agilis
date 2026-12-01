@@ -26,6 +26,9 @@ export class AuthService {
   readonly currentCompanyId = computed(() => {
     const companies = this._user()?.companies ?? [];
     const saved = readActiveCompanyId(this._user()?.id);
+    // Geral (Fase 6): sem empresa específica — undefined faz as telas de dados
+    // pedirem sem companyId, e o backend agrega as empresas do usuário.
+    if (saved === 'ALL') return undefined;
     if (saved && companies.some((c) => c.companyId === saved)) return saved;
     return companies[0]?.companyId;
   });

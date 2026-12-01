@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/commo
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
+import { memberCompanyIds } from '../common/company-scope';
 import { RedisService } from '../redis/redis.service';
 import { CreateTaskDto, UpdateTaskDto, MoveTaskDto, CreateSubtaskDto, BulkUpdateTasksDto } from './dto/create-task.dto';
 import { TaskStatus } from '@prisma/client';
@@ -53,14 +54,17 @@ export class TasksService {
   }
 
   async findMyTasks(userId: string, companyId?: string) {
+    // Geral (Fase 6): sem companyId, agregam todas as empresas do usuário (adesões do
+    // banco). A etiqueta da empresa vai no payload para o front identificar cada item.
+    const scope = companyId ? [companyId] : await memberCompanyIds(this.prisma, userId);
     return this.prisma.task.findMany({
       where: {
         assigneeId: userId,
-        ...(companyId ? { project: { companyId } } : {}),
+        project: { companyId: { in: scope } },
         status: { not: TaskStatus.DONE },
       },
       include: {
-        project: { select: { id: true, name: true, color: true } },
+        project: { select: { id: true, name: true, color: true, company: { select: { id: true, name: true } } } },
         assignee: { select: { id: true, name: true, avatarUrl: true } },
       },
       orderBy: [{ priority: 'desc' }, { dueDate: 'asc' }, { createdAt: 'desc' }],

@@ -32,9 +32,9 @@ export class ReportsService {
     });
   }
 
-  downloadTasks(companyId: string, format: 'csv' | 'excel', filters: Record<string, string> = {}) {
+  downloadTasks(companyId: string | undefined, format: 'csv' | 'excel', filters: Record<string, string> = {}) {
     const ext = format === 'excel' ? 'xlsx' : 'csv';
-    const params = this.buildParams({ companyId, format, ...filters });
+    const params = this.buildParams({ ...(companyId ? { companyId } : {}), format, ...filters });
     this.download('/reports/tasks', params, `tarefas-${Date.now()}.${ext}`);
   }
 
