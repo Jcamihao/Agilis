@@ -83,7 +83,8 @@ model Company {
   aiConversations AiConversation[]
   taskTemplates   TaskTemplate[]
 
-  @@map("companies")
+    metricsSnapshots ProjectMetrics[]
+@@map("companies")
 }
 
 model User {
@@ -632,4 +633,19 @@ model TaskTemplate {
 
   @@index([companyId])
   @@map("task_templates")
+}
+
+// Fase 12 do plano: métricas por projeto (a unidade do recálculo incremental da rotina
+// BullMQ) — payload determinístico consumido pelas telas e pela baseline estatística.
+model ProjectMetrics {
+  projectId  String   @id
+  companyId  String
+  metrics    Json
+  computedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("project_metrics")
 }
