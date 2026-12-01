@@ -6,10 +6,13 @@
       <h1 class="ag-page-title">Minhas Tarefas</h1>
       <p class="ag-page-subtitle">Gerencie seu trabalho e acompanhe os prazos.</p>
     </div>
-    <button (click)="showCreateModal.set(true)" class="ag-btn ag-btn--primary flex items-center gap-2 self-start md:self-auto">
-      <span class="material-symbols-rounded text-lg">add</span>
-      Criar Tarefa
-    </button>
+    <div class="flex items-center gap-3 self-start md:self-auto">
+      <app-company-filter (change)="onCompanyFilter($event)" />
+      <button (click)="showCreateModal.set(true)" class="ag-btn ag-btn--primary flex items-center gap-2">
+        <span class="material-symbols-rounded text-lg">add</span>
+        Criar Tarefa
+      </button>
+    </div>
   </div>
 
   <!-- Filter Bar -->
@@ -210,6 +213,13 @@
                 <div class="w-1.5 h-1.5 rounded-full flex-shrink-0" [style.background]="task.project.color"></div>
                 {{ task.project.name }}
               </span>
+              @if (activeCompany.general() && task.project?.company?.name; as companyName) {
+                <span class="ml-1.5 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wider truncate max-w-[110px]"
+                      style="background: rgb(var(--c-border) / 0.08); color: rgb(var(--c-500)); border: 1px solid rgb(var(--c-border) / 0.12);"
+                      [title]="'Empresa: ' + companyName">
+                  <span class="material-symbols-rounded text-[12px]">corporate_fare</span>{{ companyName }}
+                </span>
+              }
             } @else {
               <span class="text-xs text-slate-400">—</span>
             }
@@ -287,7 +297,7 @@
           <select formControlName="projectId" class="ag-input">
             <option value="">Selecione um projeto</option>
             @for (p of projects(); track p.id) {
-              <option [value]="p.id">{{ p.name }}</option>
+              <option [value]="p.id">{{ p.name }}{{ activeCompany.general() && p.company?.name ? ' · ' + p.company?.name : '' }}</option>
             }
           </select>
         </div>

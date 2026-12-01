@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, publicGuard } from './core/guards/auth.guard';
+import { companyRequiredGuard } from './core/company-required.guard';
 
 export const routes: Routes = [
   {
@@ -40,11 +41,13 @@ export const routes: Routes = [
       },
       {
         path: 'teams',
+        canActivate: [companyRequiredGuard],
         loadComponent: () => import('./features/teams/teams.component').then((m) => m.TeamsComponent),
         title: 'Equipes — Agilis',
       },
       {
         path: 'members',
+        canActivate: [companyRequiredGuard],
         loadComponent: () => import('./features/members/members.component').then((m) => m.MembersComponent),
         title: 'Membros — Agilis',
       },
@@ -70,6 +73,7 @@ export const routes: Routes = [
       },
       {
         path: 'approvals',
+        canActivate: [companyRequiredGuard],
         loadComponent: () => import('./features/approvals/approvals.component').then((m) => m.ApprovalsComponent),
         title: 'Aprovações — Agilis',
       },
@@ -100,6 +104,7 @@ export const routes: Routes = [
       },
       {
         path: 'workload',
+        canActivate: [companyRequiredGuard],
         loadComponent: () => import('./features/workload/workload.component').then((m) => m.WorkloadComponent),
         title: 'Carga de Trabalho — Agilis',
       },
@@ -110,6 +115,7 @@ export const routes: Routes = [
       },
       {
         path: 'insights',
+        canActivate: [companyRequiredGuard],
         loadComponent: () => import('./features/insights-page/insights-page.component').then((m) => m.InsightsPageComponent),
         title: 'Insights — Agilis',
       },

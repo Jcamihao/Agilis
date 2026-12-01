@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { memberCompanyIds } from '../common/company-scope';
 import { CreateCompanyDto } from './dto/create-company.dto';
 
 @Injectable()
@@ -152,33 +153,45 @@ export class CompaniesService {
 
   async getDashboardStats(companyId: string, userId: string) {
     await this.checkMembership(companyId, userId);
+    return this.dashboardStatsFor([companyId]);
+  }
 
+  /**
+   * Geral (Fase 6): KPIs do dashboard somados sobre TODAS as empresas do usuário —
+   * as adesões vêm do banco, nunca do cliente. Mesma forma de resposta do por
+   * empresa, então o front não precisa de um segundo shape.
+   */
+  async getDashboardStatsAll(userId: string) {
+    return this.dashboardStatsFor(await memberCompanyIds(this.prisma, userId));
+  }
+
+  private async dashboardStatsFor(companyIds: string[]) {
     const days = 7;
     const since = new Date(Date.now() - days * 86_400_000);
 
     const [totalTasks, completedTasks, overdueTasks, activeProjects, recentActivities, doneRecently, teamWorkload] = await Promise.all([
-      this.prisma.task.count({ where: { project: { companyId } } }),
-      this.prisma.task.count({ where: { project: { companyId }, status: 'DONE' } }),
+      this.prisma.task.count({ where: { project: { companyId: { in: companyIds } } } }),
+      this.prisma.task.count({ where: { project: { companyId: { in: companyIds } }, status: 'DONE' } }),
       this.prisma.task.count({
         where: {
-          project: { companyId },
+          project: { companyId: { in: companyIds } },
           dueDate: { lt: new Date() },
           status: { not: 'DONE' },
         },
       }),
-      this.prisma.project.count({ where: { companyId, isArchived: false } }),
+      this.prisma.project.count({ where: { companyId: { in: companyIds }, isArchived: false } }),
       this.prisma.activity.findMany({
-        where: { task: { project: { companyId } } },
+        where: { task: { project: { companyId: { in: companyIds } } } },
         include: { user: { select: { id: true, name: true, avatarUrl: true } } },
         orderBy: { createdAt: 'desc' },
         take: 10,
       }),
       this.prisma.task.findMany({
-        where: { project: { companyId }, status: 'DONE', updatedAt: { gte: since } },
+        where: { project: { companyId: { in: companyIds } }, status: 'DONE', updatedAt: { gte: since } },
         select: { updatedAt: true },
       }),
       this.prisma.user.findMany({
-        where: { companies: { some: { companyId } } },
+        where: { companies: { some: { companyId: { in: companyIds } } } },
         select: { id: true, name: true, avatarUrl: true, _count: { select: { assignedTasks: true } } },
         take: 8,
       }),

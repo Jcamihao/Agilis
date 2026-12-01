@@ -5,10 +5,15 @@
           <h1 class="ag-page-title">Relatórios</h1>
           <p class="ag-page-subtitle">Exporte dados em CSV, Excel ou PDF</p>
         </div>
-        <button (click)="printPdf()" class="ag-btn ag-btn--secondary ag-btn--sm no-print">
-          <span class="material-symbols-rounded text-base">print</span>
-          Exportar PDF
-        </button>
+        <!-- Modo Geral: relatórios agregam empresas (tarefas ganha coluna Empresa); os
+             por empresa usam o filtro (Fase 6). -->
+        <div class="flex items-center gap-3">
+          <app-company-filter (change)="onCompanyFilter($event)" />
+          <button (click)="printPdf()" class="ag-btn ag-btn--secondary ag-btn--sm no-print">
+            <span class="material-symbols-rounded text-base">print</span>
+            Exportar PDF
+          </button>
+        </div>
       </div>
 
       <!-- Date range filter -->

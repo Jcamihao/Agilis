@@ -12,8 +12,8 @@ export class CalendarService {
   private readonly auth = inject(AuthService);
   private readonly base = environment.apiUrl;
 
-  getRange(companyId: string, start: string, end: string) {
-    return this.api.get<CalendarRange>('/calendar', { companyId, start, end });
+  getRange(companyId: string | undefined, start: string, end: string) {
+    return this.api.get<CalendarRange>('/calendar', companyId ? { companyId, start, end } : { start, end });
   }
 
   getUpcoming(companyId: string, days = 7) {

@@ -56,12 +56,15 @@
                   }
                 </button>
               }
-              <button disabled
-                      class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-left opacity-50 cursor-not-allowed"
-                      title="Chega na próxima fase">
+              <button (click)="pickCompany('ALL')"
+                      class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-left transition-colors hover:bg-[rgb(var(--c-surface-2))]"
+                      [style.background]="activeCompany.general() ? 'rgb(var(--c-border) / 0.08)' : null"
+                      title="Todas as empresas da sua conta, com etiqueta e filtro">
                 <span class="material-symbols-rounded text-base" style="color: rgb(var(--c-500));">all_inclusive</span>
-                <span class="text-[13px] flex-1" style="color: rgb(var(--c-500));">Geral (todas)</span>
-                <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded" style="background: rgb(var(--c-border) / 0.12); color: rgb(var(--c-500));">em breve</span>
+                <span class="text-[13px] font-medium flex-1" style="color: rgb(var(--c-text));">Geral (todas)</span>
+                @if (activeCompany.general()) {
+                  <span class="material-symbols-rounded text-base text-primary-600">check</span>
+                }
               </button>
             </div>
           </div>

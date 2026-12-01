@@ -110,7 +110,8 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
   sprintId?: string;
-  project?: Pick<Project, 'id' | 'name' | 'color'>;
+  // company vem no payload do Modo Geral (Fase 6) para etiquetar a empresa.
+  project?: Pick<Project, 'id' | 'name' | 'color'> & { company?: { id: string; name: string } };
   assignee?: Pick<User, 'id' | 'name' | 'avatarUrl'>;
   creator?: Pick<User, 'id' | 'name'>;
   sprint?: Pick<Sprint, 'id' | 'name' | 'status' | 'startDate' | 'endDate'>;

@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import { AuthService } from './auth.service';
 import { UserCompany } from '../models';
 import { readActiveCompanyId, writeActiveCompanyId, clearActiveCompanyId } from '../active-company-storage';
@@ -14,13 +14,19 @@ import { readActiveCompanyId, writeActiveCompanyId, clearActiveCompanyId } from 
 export class ActiveCompanyService {
   private readonly auth = inject(AuthService);
 
-  /** true = visão Geral (todas as empresas). Fase 6 liga; hoje nunca persiste. */
-  readonly general = signal(false);
+  /** Modo Geral (Fase 6): todas as empresas, itens etiquetados, telas de gestão travadas. */
+  readonly rawId = computed(() => {
+    const saved = readActiveCompanyId(this.auth.user()?.id);
+    if (saved === 'ALL') return 'ALL';
+    if (saved && this.list().some((c) => c.companyId === saved)) return saved;
+    return null;
+  });
+  readonly general = computed(() => this.rawId() === 'ALL');
 
   readonly list = computed<UserCompany[]>(() => this.auth.user()?.companies ?? []);
   readonly id = this.auth.currentCompanyId;
   readonly current = computed(() => this.list().find((c) => c.companyId === this.id()));
-  readonly name = computed(() => this.current()?.company?.name);
+  readonly name = computed(() => (this.general() ? 'Geral' : this.current()?.company?.name));
 
   isCurrent(companyId: string) {
     return this.id() === companyId;
@@ -32,7 +38,7 @@ export class ActiveCompanyService {
    * telas que leem empresa no ngOnInit, sem cada uma assinar o signal.
    */
   set(companyId: string, opts: { reload?: boolean } = {}) {
-    if (!this.list().some((c) => c.companyId === companyId)) return;
+    if (companyId !== 'ALL' && !this.list().some((c) => c.companyId === companyId)) return;
     writeActiveCompanyId(this.auth.user()?.id, companyId);
     if (opts.reload) window.location.reload();
   }

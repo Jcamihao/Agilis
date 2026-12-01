@@ -3,6 +3,7 @@ import { Response } from 'express';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ReportsService } from './reports.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
 
 type Format = 'csv' | 'excel' | 'json';
 
@@ -14,9 +15,10 @@ export class ReportsController {
   constructor(private readonly service: ReportsService) {}
 
   @Get('tasks')
-  @ApiOperation({ summary: 'Relatório de tarefas (csv | excel | json)' })
+  @ApiOperation({ summary: 'Relatório de tarefas (csv | excel | json; sem companyId = Geral, com a coluna empresa)' })
   async tasks(
-    @Query('companyId') companyId: string,
+    @CurrentUser('id') userId: string,
+    @Query('companyId') companyId: string | undefined,
     @Query('format') format: Format = 'json',
     @Query('projectId') projectId?: string,
     @Query('assigneeId') assigneeId?: string,
@@ -26,7 +28,7 @@ export class ReportsController {
     @Query('to') to?: string,
     @Res() res?: Response,
   ) {
-    const result = await this.service.exportTasks(companyId, format, {
+    const result = await this.service.exportTasks(companyId, userId, format, {
       projectId, assigneeId, status, priority, from, to,
     });
     return this.send(res!, result, format, 'tasks');
