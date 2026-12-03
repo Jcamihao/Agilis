@@ -30,11 +30,10 @@ Com chromium headless rodando nesta máquina (via `playwright-core` + libasound 
 
 ## Decisões aguardando o dono (batida única sugerida)
 
+- **Batidas em 2026-12-03:** **D18 no backend** — v3.31.0 (`PATCH /move` exige dono/criador/OWNER/ADMIN; vale para os dois kanbans). **D6** — v3.32.0 (migration própria `20261203000000_drop_ai_tables`; tabelas conferidas vazias antes do DROP; o banco da VPS rodará o DROP no deploy).
 - **D1–D10, D16**: aplicados como recomendado pelo plano; confirmar. **`VALIDATION` não criado** (IN_REVIEW = Validação) — decisão a chancelar.
-- **D18 no backend**: travar `PATCH /move` também, sabendo que é compartilhado com o Kanban do projeto? (Hoje: só front.)
-- **D6**: `DROP` das tabelas `ai_conversations`/`ai_messages` (vazias de uso desde a F2) — irreversível, migração própria.
 - **D7**: aceitar XLS legado exige SheetJS — dependência nova, aprovada?
 - **D12**: gerar chave Selah para `forecast` e ativar o modelo remoto.
-- Deploy VPS + push da `develop` + apagar branches mergeadas (10 ramos; só com pedido).
+- Deploy VPS + push da `develop` (commits locais novos desde `9f86da7`: D18 e D6) + apagar branches mergeadas (só com pedido).
 - Versionar `.superpowers/`? (contratos/relatórios por fase vivem lá, hoje untracked.)
 - Higiene: commit `5d43f1b` tem trailer `Co-Authored-By` residual de texto anterior à ordem de não usar Anthropic (sem amend, por regra).
