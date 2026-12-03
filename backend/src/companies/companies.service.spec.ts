@@ -68,7 +68,6 @@ const buildRemove = (membership: any) => {
     company: { findUnique: jest.fn().mockResolvedValue({ id: 'c1', name: 'codeStage' }) },
     project: { findMany: jest.fn().mockResolvedValue([{ id: 'p1' }, { id: 'p2' }]) },
     team: { findMany: jest.fn().mockResolvedValue([{ id: 'tm1' }]) },
-    aiConversation: { findMany: jest.fn().mockResolvedValue([{ id: 'conv1' }]) },
     insight: { findMany: jest.fn().mockResolvedValue([]) },
     task: { findMany: jest.fn().mockResolvedValue([{ id: 't1' }]) },
     comment: { findMany: jest.fn().mockResolvedValue([{ id: 'cm1' }]) },
@@ -99,7 +98,7 @@ describe('CompaniesService.remove', () => {
     expect(idx('project.deleteMany')).toBeLessThan(idx('team.deleteMany'));
     expect(idx('userCompany.deleteMany')).toBeLessThan(idx('company.delete'));
     // tudo que tem FK para company foi tratado explicitamente, sem reliance em cascade
-    for (const m of ['companyInvite', 'taskTemplate', 'aiConversation', 'insight', 'sprint', 'attachment', 'timeEntry', 'taskApproval']) {
+    for (const m of ['companyInvite', 'taskTemplate', 'insight', 'sprint', 'attachment', 'timeEntry', 'taskApproval']) {
       expect(order).toContain(`${m}.deleteMany`);
     }
   });

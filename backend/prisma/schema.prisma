@@ -80,7 +80,6 @@ model Company {
   projects        Project[]
   insights        Insight[]
 
-  aiConversations AiConversation[]
   taskTemplates   TaskTemplate[]
 
     metricsSnapshots ProjectMetrics[]
@@ -116,7 +115,6 @@ model User {
   mentions           Mention[]         @relation("mentionedUser")
   notifications      Notification[]
   attachments          Attachment[]
-  aiMessages           AiMessage[]
   taskParticipations   TaskParticipant[] @relation("taskParticipations")
   timeEntries          TimeEntry[]
   approvalRequests     TaskApproval[]   @relation("approvalRequests")
@@ -461,36 +459,6 @@ model ErrorLog {
 
   @@index([source, createdAt])
   @@map("error_logs")
-}
-
-model AiConversation {
-  id        String   @id @default(uuid())
-  companyId String
-  userId    String?
-  title     String   @default("Nova conversa")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  company  Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  messages AiMessage[]
-
-  @@index([companyId, createdAt(sort: Desc)])
-  @@map("ai_conversations")
-}
-
-model AiMessage {
-  id             String   @id @default(uuid())
-  conversationId String
-  role           String // 'user' | 'assistant' | 'system'
-  content        String
-  userId         String?
-  createdAt      DateTime @default(now())
-
-  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  user         User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  @@index([conversationId, createdAt])
-  @@map("ai_messages")
 }
 
 // ─── V4: Insights ────────────────────────────────────────────────────────────
