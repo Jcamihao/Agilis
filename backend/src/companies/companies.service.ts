@@ -84,15 +84,13 @@ export class CompaniesService {
     }
 
     const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
-    const [projects, teams, conversations, insights] = await Promise.all([
+    const [projects, teams, insights] = await Promise.all([
       this.prisma.project.findMany({ where: { companyId: id }, select: { id: true } }),
       this.prisma.team.findMany({ where: { companyId: id }, select: { id: true } }),
-      this.prisma.aiConversation.findMany({ where: { companyId: id }, select: { id: true } }),
       this.prisma.insight.findMany({ where: { companyId: id }, select: { id: true } }),
     ]);
     const projectIds = ids(projects);
     const teamIds = ids(teams);
-    const conversationIds = ids(conversations);
     const insightIds = ids(insights);
 
     const tasks = await this.prisma.task.findMany({ where: { projectId: { in: projectIds } }, select: { id: true } });
@@ -135,9 +133,8 @@ export class CompaniesService {
         await tx.team.deleteMany({ where: { companyId: id } });
         await tx.companyInvite.deleteMany({ where: { companyId: id } });
 
-        // 5. IA, insights, templates e a filiação das pessoas (usuários seguem existindo)
-        await tx.aiMessage.deleteMany({ where: { conversationId: { in: conversationIds } } });
-        await tx.aiConversation.deleteMany({ where: { companyId: id } });
+        // 5. Insights, templates e a filiação das pessoas (usuários seguem existindo).
+        // As tabelas de IA (ai_conversations/ai_messages) saíram do schema na v3.32.0 (D6).
         await tx.insight.deleteMany({ where: { companyId: id } });
         await tx.taskTemplate.deleteMany({ where: { companyId: id } });
         await tx.userCompany.deleteMany({ where: { companyId: id } });
