@@ -13,12 +13,12 @@ export class CalendarController {
   constructor(private readonly service: CalendarService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Tarefas por intervalo de datas (agrupadas por dia)' })
-  @ApiQuery({ name: 'companyId', required: true })
+  @ApiOperation({ summary: 'Tarefas por intervalo de datas (agrupadas por dia; sem companyId = Geral, todas as empresas do usuário)' })
+  @ApiQuery({ name: 'companyId', required: false })
   @ApiQuery({ name: 'start', required: true, example: '2024-06-01' })
   @ApiQuery({ name: 'end', required: true, example: '2024-06-30' })
   getRange(
-    @Query('companyId') companyId: string,
+    @Query('companyId') companyId: string | undefined,
     @Query('start') start: string,
     @Query('end') end: string,
     @CurrentUser('id') userId: string,

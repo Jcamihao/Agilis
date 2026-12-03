@@ -5,10 +5,15 @@
           <h1 class="ag-page-title">Relatórios</h1>
           <p class="ag-page-subtitle">Exporte dados em CSV, Excel ou PDF</p>
         </div>
-        <button (click)="printPdf()" class="ag-btn ag-btn--secondary ag-btn--sm no-print">
-          <span class="material-symbols-rounded text-base">print</span>
-          Exportar PDF
-        </button>
+        <!-- Modo Geral: relatórios agregam empresas (tarefas ganha coluna Empresa); os
+             por empresa usam o filtro (Fase 6). -->
+        <div class="flex items-center gap-3">
+          <app-company-filter (change)="onCompanyFilter($event)" />
+          <button (click)="printPdf()" class="ag-btn ag-btn--secondary ag-btn--sm no-print">
+            <span class="material-symbols-rounded text-base">print</span>
+            Exportar PDF
+          </button>
+        </div>
       </div>
 
       <!-- Date range filter -->
@@ -31,9 +36,10 @@
             <select formControlName="status" class="ag-input">
               <option value="">Todos</option>
               <option value="BACKLOG">Backlog</option>
-              <option value="IN_PROGRESS">Em Andamento</option>
-              <option value="IN_REVIEW">Em Revisão</option>
-              <option value="DONE">Concluído</option>
+              <option value="IN_PROGRESS">Em dev</option>
+              <option value="TESTING">Testes</option>
+              <option value="IN_REVIEW">Validação</option>
+              <option value="DONE">Finalizado</option>
             </select>
           </div>
           <div>
@@ -48,6 +54,104 @@
           </div>
         </form>
       </div>
+
+      <!-- ── Fluxo da empresa (Fase 14): gráfico CSS puro, números da Fase 12 ── -->
+      @if (metrics(); as m) {
+        <div class="ag-card p-5">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <h3 class="font-semibold text-[--text-primary] flex items-center gap-2">
+              <span class="material-symbols-rounded text-primary-500">query_stats</span>
+              Fluxo da empresa
+            </h3>
+            <span class="text-[10px] text-[--text-tertiary]">calculado em {{ m.evaluatedAt | date:'dd/MM HH:mm' }} · {{ m.totals.projects }} projeto(s){{ m.companies > 1 ? ' · ' + m.companies + ' empresas' : '' }}</span>
+          </div>
+
+          @if (m.totals.tasks === 0) {
+            <p class="text-sm text-[--text-tertiary] py-4 text-center">Nenhuma tarefa nesta seleção — sem fluxo para mostrar.</p>
+          } @else {
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- Tempo em cada coluna (p50/p85) -->
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-[--text-tertiary] mb-2">Tempo em cada coluna <span class="font-normal normal-case">(mediana · p85)</span></p>
+                @if (m.cycleTimeH.samples === 0 && m.timeInStatusH['BACKLOG']?.samples === 0 && m.timeInStatusH['IN_PROGRESS']?.samples === 0) {
+                  <p class="text-xs text-[--text-tertiary]">Ainda não há mudanças de status suficientes para medir tempo de coluna.</p>
+                } @else {
+                  <div class="flex items-end gap-3 h-28">
+                    @for (key of ['BACKLOG','IN_PROGRESS','TESTING','IN_REVIEW']; track key) {
+                      @if (m.timeInStatusH[key]; as blk) {
+                        <div class="flex-1 flex flex-col items-center gap-1">
+                          <span class="text-[10px] font-semibold text-[--text-secondary]">{{ formatHours(blk.p50) }}</span>
+                          <div class="w-full flex items-end justify-center gap-1 h-16">
+                            <div class="w-3 rounded-t bg-primary-500/80" [style.height.%]="barHeight(blk.p50 ?? 0, maxTime(m))"></div>
+                            <div class="w-3 rounded-t bg-primary-300/70" [style.height.%]="barHeight(blk.p85 ?? 0, maxTime(m))"></div>
+                          </div>
+                          <span class="text-[10px] text-[--text-tertiary]">{{ statusLabel(key) }}</span>
+                        </div>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+
+              <!-- Vazão semanal (8 semanas) + tendência -->
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-[--text-tertiary] mb-2">Vazão semanal <span class="font-normal normal-case">(últimas 8 semanas)</span></p>
+                @if (vazaoTotal(m) === 0) {
+                  <p class="text-xs text-[--text-tertiary]">Nenhuma tarefa finalizada nas últimas 8 semanas.</p>
+                } @else {
+                  <div class="flex items-end gap-2 h-20">
+                    @for (v of m.weeklyDone; track $index) {
+                      <div class="flex-1 flex flex-col items-center gap-1">
+                        <div class="w-full rounded-t bg-emerald-500/70" [style.height.%]="barHeight(v, maxVazao(m))"></div>
+                      </div>
+                    }
+                  </div>
+                }
+                @if (m.trendSlope !== null) {
+                  <p class="text-[10px] text-[--text-tertiary] mt-1">
+                    tendência: {{ m.trendSlope > 0 ? 'subindo' : (m.trendSlope < 0 ? 'caindo' : 'estável') }} ({{ m.trendSlope }} tarefas/semana², regressão linear)
+                  </p>
+                }
+              </div>
+
+              <!-- WIP por coluna + atraso -->
+              <div class="flex flex-wrap gap-3">
+                <div class="flex-1 min-w-[140px] rounded-xl p-3" style="background: rgb(var(--c-border) / 0.05)">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-[--text-tertiary]">Em andamento (WIP)</p>
+                  <p class="text-2xl font-bold text-[--text-primary]">{{ m.totals.wip }}</p>
+                  <p class="text-[10px] text-[--text-tertiary]">{{ m.totals.byColumn['IN_PROGRESS'] }} em dev · {{ m.totals.byColumn['TESTING'] }} testes · {{ m.totals.byColumn['IN_REVIEW'] }} validação</p>
+                </div>
+                <div class="flex-1 min-w-[140px] rounded-xl p-3" style="background: rgb(var(--c-border) / 0.05)">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-[--text-tertiary]">Taxa de atraso</p>
+                  <p class="text-2xl font-bold text-[--text-primary]">{{ m.overdue.rate !== null ? ((m.overdue.rate * 100) | number:'1.0-0') + '%' : '—' }}</p>
+                  <p class="text-[10px] text-[--text-tertiary]">{{ m.overdue.withDue ? (m.overdue.late + ' de ' + m.overdue.withDue + ' com prazo') : 'nenhuma tarefa com prazo' }}</p>
+                </div>
+                <div class="flex-1 min-w-[140px] rounded-xl p-3" style="background: rgb(var(--c-border) / 0.05)">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-[--text-tertiary]">Paradas 7+ dias</p>
+                  <p class="text-2xl font-bold text-[--text-primary]">{{ m.stalled }}</p>
+                  <p class="text-[10px] text-[--text-tertiary]">retrabalho: {{ m.reworkTasks }} tarefa(s) voltaram</p>
+                </div>
+              </div>
+
+              <!-- Ciclo completo -->
+              <div class="rounded-xl p-3" style="background: rgb(var(--c-border) / 0.05)">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[--text-tertiary] mb-1">Tempo de ciclo (criação → Finalizado)</p>
+                @if (m.cycleTimeH.samples === 0) {
+                  <p class="text-xs text-[--text-tertiary]">Sem tarefas concluídas com histórico de movimento — nada a medir ainda.</p>
+                } @else {
+                  <p class="text-sm text-[--text-primary]">
+                    <span class="font-bold">{{ formatHours(m.cycleTimeH.p50) }}</span> mediana ·
+                    <span class="font-semibold">{{ formatHours(m.cycleTimeH.p85) }}</span> p85 ·
+                    <span class="text-[--text-tertiary]">{{ m.cycleTimeH.samples }} tarefa(s)</span>
+                  </p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      } @else if (!metricsLoading()) {
+        <div class="ag-card p-5 text-sm text-[--text-tertiary]">Sem métricas disponíveis para esta seleção.</div>
+      }
 
       <!-- Report cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

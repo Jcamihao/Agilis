@@ -9,6 +9,8 @@
         Visão geral das atividades e produtividade da equipe.
       </p>
     </div>
+    <!-- Modo Geral: soma todas as empresas; o filtro isola uma delas (Fase 6) -->
+    <app-company-filter (change)="onCompanyFilter($event)" />
   </div>
 
   <!-- ── Onboarding Banner (new users) ─────────────────── -->
@@ -63,9 +65,12 @@
       <span class="material-symbols-rounded">approval</span> Aprovações
     </a>
     <a routerLink="/insights" class="qa-chip">
-      <span class="material-symbols-rounded">lightbulb</span> Insights IA
+      <span class="material-symbols-rounded">lightbulb</span> Insights
     </a>
   </div>
+
+  <!-- ── Gargalo e risco (Fase 14): mesmo cartão da página de Insights ── -->
+  <app-ml-cards [companyId]="companyFilter()" class="block" />
 
   <!-- ── Row 1: Stat Cards ──────────────────────────────── -->
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">

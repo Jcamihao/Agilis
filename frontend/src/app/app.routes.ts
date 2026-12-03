@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, publicGuard } from './core/guards/auth.guard';
+import { companyRequiredGuard } from './core/company-required.guard';
 
 export const routes: Routes = [
   {
@@ -40,11 +41,13 @@ export const routes: Routes = [
       },
       {
         path: 'teams',
+        canActivate: [companyRequiredGuard],
         loadComponent: () => import('./features/teams/teams.component').then((m) => m.TeamsComponent),
         title: 'Equipes — Agilis',
       },
       {
         path: 'members',
+        canActivate: [companyRequiredGuard],
         loadComponent: () => import('./features/members/members.component').then((m) => m.MembersComponent),
         title: 'Membros — Agilis',
       },
@@ -70,6 +73,7 @@ export const routes: Routes = [
       },
       {
         path: 'approvals',
+        canActivate: [companyRequiredGuard],
         loadComponent: () => import('./features/approvals/approvals.component').then((m) => m.ApprovalsComponent),
         title: 'Aprovações — Agilis',
       },
@@ -77,6 +81,11 @@ export const routes: Routes = [
         path: 'projects/:id/settings',
         loadComponent: () => import('./features/project-settings/project-settings.component').then((m) => m.ProjectSettingsComponent),
         title: 'Configurações do Projeto — Agilis',
+      },
+      {
+        path: 'kanban',
+        loadComponent: () => import('./features/team-kanban/team-kanban.component').then((m) => m.TeamKanbanComponent),
+        title: 'Kanban da Equipe — Agilis',
       },
       {
         path: 'my-tasks',
@@ -99,17 +108,8 @@ export const routes: Routes = [
         title: 'Notificações — Agilis',
       },
       {
-        path: 'portfolio',
-        loadComponent: () => import('./features/portfolio/portfolio.component').then((m) => m.PortfolioComponent),
-        title: 'Portfolio Executivo — Agilis',
-      },
-      {
-        path: 'ia',
-        loadComponent: () => import('./features/ia/ia.component').then((m) => m.IaComponent),
-        title: 'Assistente IA — Agilis',
-      },
-      {
         path: 'workload',
+        canActivate: [companyRequiredGuard],
         loadComponent: () => import('./features/workload/workload.component').then((m) => m.WorkloadComponent),
         title: 'Carga de Trabalho — Agilis',
       },
@@ -120,6 +120,7 @@ export const routes: Routes = [
       },
       {
         path: 'insights',
+        canActivate: [companyRequiredGuard],
         loadComponent: () => import('./features/insights-page/insights-page.component').then((m) => m.InsightsPageComponent),
         title: 'Insights — Agilis',
       },

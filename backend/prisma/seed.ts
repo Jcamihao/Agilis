@@ -92,6 +92,12 @@ async function main() {
       position: 1,
     },
     {
+      title: 'Rodar testes do fluxo de kanban',
+      status: TaskStatus.TESTING,
+      priority: Priority.HIGH,
+      position: 1,
+    },
+    {
       title: 'Adicionar notificações em tempo real',
       status: TaskStatus.BACKLOG,
       priority: Priority.MEDIUM,

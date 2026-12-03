@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { memberCompanyIds } from '../common/company-scope';
 import * as ExcelJS from 'exceljs';
 
 type ReportFormat = 'csv' | 'excel' | 'json';
@@ -10,15 +11,18 @@ export class ReportsService {
 
   // ── Task Report ────────────────────────────────────────────────────────────
 
-  async getTaskData(companyId: string, filters: {
+  async getTaskData(companyId: string | undefined, filters: {
     projectId?: string;
     assigneeId?: string;
     status?: string;
     priority?: string;
     from?: string;
     to?: string;
-  } = {}) {
-    const where: any = { project: { companyId } };
+  } = {}, userId?: string) {
+    // Geral (Fase 6): sem companyId, o escopo são as empresas do usuário (adesões do
+    // banco) e cada linha ganha a empresa — é a etiqueta do relatório exportado.
+    const scope = companyId ? [companyId] : await memberCompanyIds(this.prisma, userId ?? '');
+    const where: any = { project: { companyId: { in: scope } } };
     if (filters.projectId)  where.projectId  = filters.projectId;
     if (filters.assigneeId) where.assigneeId = filters.assigneeId;
     if (filters.status)     where.status     = filters.status;
@@ -32,7 +36,7 @@ export class ReportsService {
     return this.prisma.task.findMany({
       where,
       include: {
-        project:  { select: { name: true } },
+        project:  { select: { name: true, company: { select: { name: true } } } },
         assignee: { select: { name: true, email: true } },
         creator:  { select: { name: true } },
         _count:   { select: { comments: true } },
@@ -41,8 +45,8 @@ export class ReportsService {
     });
   }
 
-  async exportTasks(companyId: string, format: ReportFormat, filters: any = {}) {
-    const tasks = await this.getTaskData(companyId, filters);
+  async exportTasks(companyId: string | undefined, userId: string, format: ReportFormat, filters: any = {}) {
+    const tasks = await this.getTaskData(companyId, filters, userId);
 
     const rows = tasks.map((t) => ({
       id:             t.id,
@@ -50,6 +54,7 @@ export class ReportsService {
       status:         t.status,
       priority:       t.priority,
       project:        t.project?.name ?? '',
+      company:        t.project?.company?.name ?? '',
       assignee:       t.assignee?.name ?? 'Sem responsável',
       assigneeEmail:  t.assignee?.email ?? '',
       creator:        t.creator?.name ?? '',

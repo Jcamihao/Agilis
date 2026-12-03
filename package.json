@@ -1,13 +1,12 @@
 {
   "name": "agilis",
-  "version": "3.16.0",
+  "version": "3.32.0",
   "description": "Agilis — Plataforma de Gestão Operacional",
   "private": true,
   "scripts": {
     "predev": "node scripts/ensure-deps.js",
     "dev": "npm run infra:up && concurrently --names \"BACKEND,FRONTEND\" --prefix-colors \"cyan,magenta\" --kill-others-on-fail \"npm run backend:dev\" \"npm run frontend:dev\"",
     "dev:no-infra": "node scripts/ensure-deps.js && concurrently --names \"BACKEND,FRONTEND\" --prefix-colors \"cyan,magenta\" --kill-others-on-fail \"npm run backend:dev\" \"npm run frontend:dev\"",
-
     "backend:dev": "npm --prefix backend run start:dev",
     "backend:build": "npm --prefix backend run build",
     "backend:start": "npm --prefix backend run start:prod",
@@ -16,26 +15,21 @@
     "backend:seed": "npm --prefix backend run prisma:seed",
     "backend:studio": "npm --prefix backend run prisma:studio",
     "backend:test": "npm --prefix backend run test",
-
     "frontend:dev": "npm --prefix frontend start",
     "frontend:build": "npm --prefix frontend run build:prod",
     "frontend:install": "npm --prefix frontend install",
-
     "infra:up": "docker compose up -d postgres && node scripts/wait-db.js",
     "infra:down": "docker compose down",
     "infra:reset": "docker compose down -v && docker compose up -d postgres && node scripts/wait-db.js",
     "infra:logs": "docker compose logs -f",
     "infra:status": "docker compose ps",
-
     "install:all": "npm install && npm run backend:install && npm run frontend:install",
     "build:all": "npm run backend:build && npm run frontend:build",
     "test:all": "npm run backend:test",
-
     "db:migrate": "npm run backend:migrate",
     "db:seed": "npm run backend:seed",
     "db:reset": "npm run infra:reset && npm run db:migrate && npm run db:seed",
     "db:studio": "npm run backend:studio",
-
     "setup": "npm run install:all && npm run infra:up && npm run db:migrate && npm run db:seed",
     "clean": "rm -rf backend/dist backend/node_modules frontend/dist frontend/node_modules node_modules"
   },

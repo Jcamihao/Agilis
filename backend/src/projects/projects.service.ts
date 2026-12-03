@@ -219,50 +219,6 @@ export class ProjectsService {
     return this.prisma.project.update({ where: { id }, data: { isArchived: true } });
   }
 
-  async getPortfolio(companyId: string, userId: string) {
-    await this.checkCompanyAccess(companyId, userId);
-
-    const projects = await this.prisma.project.findMany({
-      where: { companyId, isArchived: false },
-      include: {
-        tasks: { select: { id: true, status: true, dueDate: true, updatedAt: true, assigneeId: true } },
-        _count: { select: { members: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    return projects.map((p) => {
-      const total     = p.tasks.length;
-      const done      = p.tasks.filter((t) => t.status === 'DONE').length;
-      const now       = new Date();
-      const in3days   = new Date(now.getTime() + 3 * 86_400_000);
-      const overdue   = p.tasks.filter((t) => t.dueDate && t.dueDate < now && t.status !== 'DONE').length;
-      // Sinais de risco à frente do atraso (badge "onde agir" do Portfolio):
-      const dueSoon   = p.tasks.filter((t) => t.dueDate && t.dueDate >= now && t.dueDate < in3days && t.status !== 'DONE').length;
-      const unassigned = p.tasks.filter((t) => t.status !== 'DONE' && !t.assigneeId).length;
-      const progress  = total > 0 ? Math.round((done / total) * 100) : 0;
-
-      // Velocity: tasks completed in last 14 days
-      const since14  = new Date(Date.now() - 14 * 86_400_000);
-      const recentDone = p.tasks.filter((t) => t.status === 'DONE' && t.updatedAt >= since14).length;
-      const dailyVelocity = recentDone / 14;
-
-      const remaining = total - done;
-      const forecastDays = dailyVelocity > 0 ? Math.ceil(remaining / dailyVelocity) : null;
-      const forecastDate = forecastDays != null ? new Date(Date.now() + forecastDays * 86_400_000).toISOString().slice(0, 10) : null;
-
-      return {
-        id: p.id, name: p.name, color: p.color, icon: p.icon,
-        total, done, overdue, progress,
-        dueSoon, unassigned,
-        memberCount: p._count.members,
-        forecastDate,
-        forecastDays,
-        dailyVelocity: Math.round(dailyVelocity * 10) / 10,
-      };
-    });
-  }
-
   private async checkCompanyAccess(companyId: string, userId: string) {
     const membership = await this.prisma.userCompany.findFirst({ where: { companyId, userId } });
     if (!membership) throw new ForbiddenException('Sem acesso a este projeto');

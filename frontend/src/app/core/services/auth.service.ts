@@ -1,6 +1,7 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { readActiveCompanyId, writeActiveCompanyId } from '../active-company-storage';
 import { tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { User, AuthResponse, ApiResponse } from '../models';
@@ -17,7 +18,20 @@ export class AuthService {
   readonly user = this._user.asReadonly();
   readonly token = this._token.asReadonly();
   readonly isAuthenticated = computed(() => !!this._token());
-  readonly currentCompanyId = computed(() => this._user()?.companies?.[0]?.companyId);
+  /**
+   * Empresa ativa (Fase 5): a salva por usuário no storage (D2) quando ainda é uma
+   * empresa dele; senão a primeira — o padrão histórico. A troca completa recarrega
+   * a aplicação (ActiveCompanyService.set), então o computed nunca fica stale.
+   */
+  readonly currentCompanyId = computed(() => {
+    const companies = this._user()?.companies ?? [];
+    const saved = readActiveCompanyId(this._user()?.id);
+    // Geral (Fase 6): sem empresa específica — undefined faz as telas de dados
+    // pedirem sem companyId, e o backend agrega as empresas do usuário.
+    if (saved === 'ALL') return undefined;
+    if (saved && companies.some((c) => c.companyId === saved)) return saved;
+    return companies[0]?.companyId;
+  });
 
   constructor() {
     this.restoreSession();
@@ -66,6 +80,8 @@ export class AuthService {
         const idx = companies.findIndex((c) => c.companyId === firstCompanyId);
         if (idx > 0) companies.unshift(...companies.splice(idx, 1));
         this.updateUser({ companies });
+        // Aceitar convite / criar empresa torna aquela a empresa ativa do usuário.
+        writeActiveCompanyId(res.data.id, firstCompanyId);
       }),
     );
   }

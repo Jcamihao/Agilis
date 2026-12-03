@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationsService } from '../../core/services/notifications.service';
+import { ActiveCompanyService } from '../../core/services/active-company.service';
 import { Notification, NOTIFICATION_CONFIG } from '../../core/models';
 import { GlobalSearchComponent } from '../../shared/components/global-search/global-search.component';
 import { timeAgo } from '../../core/utils/format';
@@ -24,9 +25,20 @@ export class TopbarComponent implements OnInit {
   private readonly cdr     = inject(ChangeDetectorRef);
   readonly notifService    = inject(NotificationsService);
   readonly user            = this.auth.user;
-  // Nome da empresa ativa (a primeira, como o resto do app). No mobile a sidebar
-  // é gaveta, e esse era o único lugar onde a empresa aparecia.
-  readonly companyName     = computed(() => this.user()?.companies?.[0]?.company?.name);
+  // Troca de empresa (Fase 5): o chip virou switch. A empresa ativa é uma por
+  // usuário/navegador (D2); a opção Geral aparece listada e entra na Fase 6.
+  readonly activeCompany   = inject(ActiveCompanyService);
+  readonly companyName     = this.activeCompany.name;
+  readonly companies       = this.activeCompany.list;
+  showCompanySwitch   = signal(false);
+  @ViewChild('companySwitchWrap') companySwitchWrap?: ElementRef<HTMLElement>;
+
+  toggleCompanySwitch() { this.showCompanySwitch.update((v) => !v); }
+
+  pickCompany(companyId: string) {
+    this.showCompanySwitch.set(false);
+    if (!this.activeCompany.isCurrent(companyId)) this.activeCompany.set(companyId, { reload: true });
+  }
 
   showSearch        = signal(false);
   showNotifications = signal(false);
@@ -45,6 +57,7 @@ export class TopbarComponent implements OnInit {
     if (e.key === 'Escape') {
       this.showUserMenu.set(false);
       this.showNotifications.set(false);
+      this.showCompanySwitch.set(false);
     }
   }
 
@@ -58,6 +71,9 @@ export class TopbarComponent implements OnInit {
     }
     if (this.showNotifications() && !this.notifWrap?.nativeElement.contains(target)) {
       this.showNotifications.set(false);
+    }
+    if (this.showCompanySwitch() && !this.companySwitchWrap?.nativeElement.contains(target)) {
+      this.showCompanySwitch.set(false);
     }
   }
 

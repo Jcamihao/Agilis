@@ -27,6 +27,10 @@
           <span class="material-symbols-rounded text-xl">view_list</span>
         </button>
       </div>
+      <button (click)="showImport.set(true)" class="ag-btn ag-btn--secondary flex items-center gap-2">
+        <span class="material-symbols-rounded text-lg">upload_file</span>
+        Importar tarefas
+      </button>
       <button (click)="openCreateModal()" class="ag-btn ag-btn--primary flex items-center gap-2 shadow-sm">
         <span class="material-symbols-rounded text-lg">add</span>
         Novo Projeto
@@ -324,7 +328,7 @@
           </div>
         } @else if (!archivedProjects().length) {
           <div class="flex flex-col items-center gap-2 py-8 text-[--text-tertiary]">
-            <span class="material-symbols-rounded text-4xl text-slate-200">inventory_2</span>
+            <span class="material-symbols-rounded text-4xl text-slate-300">inventory_2</span>
             <p class="text-sm">Nenhum projeto arquivado</p>
           </div>
         } @else {
@@ -435,9 +439,9 @@
               @for (team of companyTeams(); track team.id) {
                 <button type="button" (click)="toggleTeam(team.id)"
                         class="flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all"
-                        [style.border-color]="isTeamSelected(team.id) ? team.color : '#e2e8f0'"
+                        [style.border-color]="isTeamSelected(team.id) ? team.color : 'rgb(var(--c-200))'"
                         [style.background]="isTeamSelected(team.id) ? (team.color + '18') : 'white'"
-                        [style.color]="isTeamSelected(team.id) ? team.color : '#64748b'">
+                        [style.color]="isTeamSelected(team.id) ? team.color : 'rgb(var(--c-500))'">
                   <span class="w-2 h-2 rounded-full" [style.background]="team.color"></span>
                   {{ team.name }}
                   @if (isTeamSelected(team.id)) {
@@ -471,9 +475,9 @@
                         class="relative flex flex-col items-center gap-1 group"
                         [title]="member.name">
                   <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-150"
-                       [style.background]="isMemberSelected(member.id) ? '#6366f1' : '#e5e7eb'"
-                       [style.color]="isMemberSelected(member.id) ? 'white' : '#6b7280'"
-                       [style.box-shadow]="isMemberSelected(member.id) ? '0 0 0 2px #fff, 0 0 0 4px #6366f1' : 'none'">
+                       [style.background]="isMemberSelected(member.id) ? '#6366f1' : 'rgb(var(--c-200))'"
+                       [style.color]="isMemberSelected(member.id) ? 'white' : 'rgb(var(--c-500))'"
+                       [style.box-shadow]="isMemberSelected(member.id) ? '0 0 0 2px rgb(var(--c-surface)), 0 0 0 4px #6366f1' : 'none'">
                     @if (member.avatarUrl) {
                       <img [src]="member.avatarUrl" [alt]="member.name"
                            class="w-full h-full rounded-full object-cover"
@@ -515,4 +519,8 @@
       </form>
     </div>
   </div>
+}
+
+@if (showImport()) {
+  <app-import-tasks-dialog (closed)="showImport.set(false)" (imported)="onTasksImported($event)" />
 }

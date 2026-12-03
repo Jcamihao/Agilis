@@ -111,12 +111,15 @@
           </div>
           <!-- Legend -->
           <div class="flex items-center gap-3 text-xs text-[--text-tertiary]">
+            <span class="inline-flex items-center gap-1" title="Coluna tracejada: previsão dos próximos 14 dias (Fase 13). Nunca é dado realizado.">
+              <span class="w-3 h-3 rounded border-2 border-dashed border-primary-300 bg-primary-50/60 inline-block"></span> previsão 14d
+            </span>
             @for (item of [
-              { color: '#f8fafc', label: '0' },
-              { color: '#dbeafe', label: '1' },
-              { color: '#93c5fd', label: '2' },
-              { color: '#6366f1', label: '3-4' },
-              { color: '#dc2626', label: '5+' }
+              { color: heatColor(0), label: '0' },
+              { color: heatColor(1), label: '1' },
+              { color: heatColor(2), label: '2' },
+              { color: heatColor(3), label: '3-4' },
+              { color: heatColor(5), label: '5+' }
             ]; track item.label) {
               <div class="flex items-center gap-1">
                 <div class="w-3.5 h-3.5 rounded-sm border border-slate-200"
@@ -144,6 +147,10 @@
                     {{ day.label }}
                   </th>
                 }
+                <th class="px-1 py-2 text-center font-semibold border-b border-slate-50 min-w-[52px] text-primary-600"
+                    title="Projeção da Fase 13 (GET /ml/forecast), recalculada a cada abertura da tela">
+                  +14d
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -174,6 +181,20 @@
                         {{ day.count || '' }}
                       </div>
                     </td>
+                  }
+                  <!-- Previsão 14d (Fase 14): tom trocado + borda tracejada — previsão nunca
+                       se passa por realizado (critério do plano). -->
+                  @if (forecastOf(m.user.name); as fc) {
+                    <td class="px-1 py-1 text-center">
+                      <div class="mx-auto w-9 h-9 rounded-lg flex flex-col items-center justify-center text-[9px] font-bold cursor-default border-2 border-dashed"
+                           [class]="fc.overloaded ? 'border-red-400 bg-red-50 text-red-600' : 'border-primary-300 bg-primary-50/60 text-primary-700'"
+                           [title]="'Previsão 14 dias: ~' + fc.projectedDone14 + ' concluíveis no ritmo atual; esperado fechar com ' + fc.expectedOpenIn14 + ' abertas (hoje: ' + fc.open + ')'">
+                        <span class="material-symbols-rounded text-[11px] leading-none">bolt</span>
+                        {{ fc.expectedOpenIn14 }}
+                      </div>
+                    </td>
+                  } @else {
+                    <td class="px-1 py-1 text-center text-[10px] text-slate-400">—</td>
                   }
                 </tr>
               }

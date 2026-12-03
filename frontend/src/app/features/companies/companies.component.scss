@@ -1,9 +1,10 @@
 // Shared directory styles (same as teams)
+// overflow:hidden removido em 2026-12-01: cortava o dropdown "..." do cartão
+// (mesmo defeito da Fase 1 em Membros). O raio é 0, então nada muda no visual.
 .dir-card {
   background: rgb(var(--c-surface));
   border: 1px solid rgb(var(--c-border) / 0.12);
   border-radius: 0;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   height: 100%;

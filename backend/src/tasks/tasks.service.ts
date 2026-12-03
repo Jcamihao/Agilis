@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
+import { memberCompanyIds } from '../common/company-scope';
 import { RedisService } from '../redis/redis.service';
 import { CreateTaskDto, UpdateTaskDto, MoveTaskDto, CreateSubtaskDto, BulkUpdateTasksDto } from './dto/create-task.dto';
 import { TaskStatus } from '@prisma/client';
@@ -40,6 +41,7 @@ export class TasksService {
     const grouped = {
       BACKLOG:     tasks.filter((t) => t.status === 'BACKLOG'),
       IN_PROGRESS: tasks.filter((t) => t.status === 'IN_PROGRESS'),
+      TESTING:     tasks.filter((t) => t.status === 'TESTING'),
       IN_REVIEW:   tasks.filter((t) => t.status === 'IN_REVIEW'),
       DONE:        tasks.filter((t) => t.status === 'DONE'),
     };
@@ -52,15 +54,68 @@ export class TasksService {
     this.redis.del(`tasks:project:${projectId}`).catch(() => {});
   }
 
+  /**
+   * Kanban da equipe (Fase 9, D17): uma coluna do board da empresa, paginada.
+   * companyId omitido = Modo Geral — escopo pelas adesões do banco, nunca do cliente.
+   * Entrega a empresa por item (etiqueta da Fase 6) e o total da coluna para "carregar mais".
+   */
+  async findCompanyColumn(
+    userId: string,
+    status: string,
+    opts: { companyId?: string; projectId?: string; teamId?: string; assigneeId?: string; priority?: string; page?: number; size?: number },
+  ) {
+    if (!(status in TaskStatus)) throw new BadRequestException('Status inválido');
+    const size = Math.min(Math.max(opts.size ?? 50, 1), 100);
+    const page = Math.max(opts.page ?? 0, 0);
+
+    let scope: string[];
+    if (opts.companyId) {
+      await this.checkCompanyAccess(opts.companyId, userId);
+      scope = [opts.companyId];
+    } else {
+      scope = await memberCompanyIds(this.prisma, userId);
+    }
+
+    const where = {
+      status: status as TaskStatus,
+      project: {
+        companyId: { in: scope },
+        ...(opts.projectId ? { id: opts.projectId } : {}),
+        ...(opts.teamId ? { teamId: opts.teamId } : {}),
+      },
+      ...(opts.assigneeId ? { assigneeId: opts.assigneeId } : {}),
+      ...(opts.priority ? { priority: opts.priority as any } : {}),
+    };
+
+    const [items, total] = await Promise.all([
+      this.prisma.task.findMany({
+        where,
+        include: {
+          project:  { select: { id: true, name: true, color: true, companyId: true, company: { select: { id: true, name: true } } } },
+          assignee: { select: { id: true, name: true, avatarUrl: true } },
+        },
+        orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+        skip: page * size,
+        take: size,
+      }),
+      this.prisma.task.count({ where }),
+    ]);
+
+    return { status, items, total, page, size };
+  }
+
   async findMyTasks(userId: string, companyId?: string) {
+    // Geral (Fase 6): sem companyId, agregam todas as empresas do usuário (adesões do
+    // banco). A etiqueta da empresa vai no payload para o front identificar cada item.
+    const scope = companyId ? [companyId] : await memberCompanyIds(this.prisma, userId);
     return this.prisma.task.findMany({
       where: {
         assigneeId: userId,
-        ...(companyId ? { project: { companyId } } : {}),
+        project: { companyId: { in: scope } },
         status: { not: TaskStatus.DONE },
       },
       include: {
-        project: { select: { id: true, name: true, color: true } },
+        project: { select: { id: true, name: true, color: true, company: { select: { id: true, name: true } } } },
         assignee: { select: { id: true, name: true, avatarUrl: true } },
       },
       orderBy: [{ priority: 'desc' }, { dueDate: 'asc' }, { createdAt: 'desc' }],
@@ -197,7 +252,7 @@ export class TasksService {
       include: { project: true },
     });
     if (!task) throw new NotFoundException('Tarefa não encontrada');
-    await this.checkCompanyAccess(task.project.companyId, userId);
+    await this.checkMovePermission(task, userId);
 
     const updated = await this.prisma.task.update({
       where: { id },
@@ -363,6 +418,26 @@ export class TasksService {
   private async checkCompanyAccess(companyId: string, userId: string) {
     const membership = await this.prisma.userCompany.findFirst({ where: { companyId, userId } });
     if (!membership) throw new ForbiddenException('Sem acesso a esta tarefa');
+  }
+
+  /**
+   * D18 no backend (decisão do dono em 2026-12-03): OWNER/ADMIN movem qualquer tarefa da
+   * empresa; MEMBER só as que é responsável ou criou. Vale para os DOIS kanbans — o
+   * `PATCH /tasks/:id/move` é compartilhado com o Kanban do projeto, e o dono escolheu
+   * alinhar o backend ao travamento que o front do Kanban da equipe já fazia desde a F9.
+   */
+  private async checkMovePermission(
+    task: { assigneeId: string | null; creatorId: string; project: { companyId: string } },
+    userId: string,
+  ) {
+    const membership = await this.prisma.userCompany.findFirst({
+      where: { companyId: task.project.companyId, userId },
+      select: { role: true },
+    });
+    if (!membership) throw new ForbiddenException('Sem acesso a esta tarefa');
+    if (membership.role === 'OWNER' || membership.role === 'ADMIN') return;
+    if (task.assigneeId === userId || task.creatorId === userId) return;
+    throw new ForbiddenException('Você só pode mover tarefas que são suas ou que você criou');
   }
 
   private async createActivity(

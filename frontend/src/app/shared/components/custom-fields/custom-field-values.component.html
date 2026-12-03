@@ -22,7 +22,7 @@
               <button (click)="toggleCheckbox(s)" class="flex items-center gap-1.5 text-sm">
                 <span class="material-symbols-rounded text-base"
                   [class.text-primary-600]="s.value === 'true'"
-                  [class.text-slate-300]="s.value !== 'true'">
+                  [class.text-slate-400]="s.value !== 'true'">
                   {{ s.value === 'true' ? 'check_box' : 'check_box_outline_blank' }}
                 </span>
                 {{ s.value === 'true' ? 'Sim' : 'Não' }}

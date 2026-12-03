@@ -53,7 +53,7 @@
           <div class="divide-y divide-surface-border">
             @for (notif of filteredNotifs(); track notif.id) {
               <div (click)="markRead(notif)"
-                   class="flex items-start gap-4 px-5 py-4 cursor-pointer transition-colors hover:bg-[#F5F5F5]"
+                   class="flex items-start gap-4 px-5 py-4 cursor-pointer transition-colors hover:bg-sidebar-hover"
                    [class.bg-primary-50/40]="!notif.isRead">
 
                 <!-- Icon -->

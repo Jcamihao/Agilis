@@ -14,12 +14,14 @@ import { ProjectsService } from '../../core/services/projects.service';
 import { UsersService, CompanyMember } from '../../core/services/users.service';
 import { TeamsService } from '../../core/services/teams.service';
 import { Project, Team } from '../../core/models';
+import { ImportTasksDialogComponent } from '../../shared/components/import-tasks-dialog/import-tasks-dialog.component';
+import { ImportReceipt } from '../../core/services/import-tasks.service';
 
 @Component({
   selector: 'ag-projects',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, ImportTasksDialogComponent],
   templateUrl: './projects.component.html'
 })
 export class ProjectsComponent implements OnInit {
@@ -42,6 +44,7 @@ export class ProjectsComponent implements OnInit {
   selectedMemberIds = signal<string[]>([]);
   selectedTeamIds = signal<string[]>([]);
   showCreateModal = signal(false);
+  showImport = signal(false);
   activeFilter = signal('all');
   companyFilter = signal<string>('all');
   viewMode = signal<'grid' | 'list'>('grid');
@@ -145,6 +148,11 @@ export class ProjectsComponent implements OnInit {
     this.selectedTeamIds.update((ids) => ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
   }
   isTeamSelected(id: string): boolean { return this.selectedTeamIds().includes(id); }
+
+  /** Importação concluída (Fase 11): recarrega a lista — contadores/kanban por projeto são derivados dela. */
+  onTasksImported(_receipt: ImportReceipt) {
+    this.projectsService.getAll().subscribe({ next: (data) => this.allProjects.set(data) });
+  }
 
   openCreateModal() {
     this.selectedMemberIds.set([]);

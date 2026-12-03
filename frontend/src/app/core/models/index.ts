@@ -78,7 +78,7 @@ export interface Project {
   _count?: { tasks: number; members: number };
 }
 
-export type TaskStatus = 'BACKLOG' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE';
+export type TaskStatus = 'BACKLOG' | 'IN_PROGRESS' | 'TESTING' | 'IN_REVIEW' | 'DONE';
 export type Priority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 export type SprintStatus = 'PLANNED' | 'ACTIVE' | 'COMPLETED';
 
@@ -110,7 +110,9 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
   sprintId?: string;
-  project?: Pick<Project, 'id' | 'name' | 'color'>;
+  // company vem no payload do Modo Geral (Fase 6) para etiquetar a empresa;
+  // companyId no payload do Kanban da equipe (Fase 9) para a permissão de arrastar (D18).
+  project?: Pick<Project, 'id' | 'name' | 'color'> & { companyId?: string; company?: { id: string; name: string } };
   assignee?: Pick<User, 'id' | 'name' | 'avatarUrl'>;
   creator?: Pick<User, 'id' | 'name'>;
   sprint?: Pick<Sprint, 'id' | 'name' | 'status' | 'startDate' | 'endDate'>;
@@ -121,6 +123,7 @@ export interface Task {
 export interface KanbanBoard {
   BACKLOG: Task[];
   IN_PROGRESS: Task[];
+  TESTING?: Task[];
   IN_REVIEW: Task[];
   DONE: Task[];
 }
@@ -168,17 +171,23 @@ export const TASK_STATUS_CONFIG: Record<
     icon: 'circle',
   },
   IN_PROGRESS: {
-    label: 'Em Andamento',
+    label: 'Em dev',
     color: '#3b82f6',
     icon: 'autorenew',
   },
+  TESTING: {
+    label: 'Testes',
+    color: '#f59e0b',
+    icon: 'science',
+  },
   IN_REVIEW: {
-    label: 'Em Revisão',
+    // D16 (Fase 7): o estágio de revisão virou a coluna "Validação" — sem mover dados.
+    label: 'Validação',
     color: '#8b5cf6',
     icon: 'rate_review',
   },
   DONE: {
-    label: 'Concluído',
+    label: 'Finalizado',
     color: '#10b981',
     icon: 'check_circle',
   },

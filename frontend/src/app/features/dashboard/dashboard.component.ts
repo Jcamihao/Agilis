@@ -20,12 +20,15 @@ import {
   TASK_STATUS_CONFIG,
 } from '../../core/models';
 import { formatDate, timeAgo } from '../../core/utils/format';
+import { ActiveCompanyService } from '../../core/services/active-company.service';
+import { CompanyFilterComponent } from '../../shared/components/company-filter/company-filter.component';
+import { MlCardsComponent } from '../../shared/components/ml-cards/ml-cards.component';
 
 @Component({
   selector: 'ag-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, CompanyFilterComponent, MlCardsComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
@@ -34,6 +37,8 @@ export class DashboardComponent implements OnInit {
   private readonly companiesService = inject(CompaniesService);
   private readonly tasksService = inject(TasksService);
   private readonly insightsSvc = inject(InsightsService);
+  readonly activeCompany = inject(ActiveCompanyService);
+  companyFilter = signal<string | undefined>(undefined);
 
   readonly PRIORITY_CONFIG = PRIORITY_CONFIG;
   readonly STATUS_CONFIG = TASK_STATUS_CONFIG;
@@ -72,12 +77,23 @@ export class DashboardComponent implements OnInit {
     Math.max(...this.productivityData().map((d) => d.count), 1),
   );
 
-  ngOnInit() {
-    const companyId = this.auth.currentCompanyId();
+  ngOnInit() { this.loadAll(); }
+
+  /**
+   * Fase 6 (Modo Geral): em Geral sem filtro usa o endpoint agregado; com filtro usa o
+   * da empresa; fora de Geral nada muda. O filtro é a única mudança da tela.
+   */
+  loadAll() {
+    const companyId = this.companyFilter() ?? this.auth.currentCompanyId();
+    const general = this.activeCompany.general() && !this.companyFilter();
 
     // Load stats
-    if (companyId) {
-      this.companiesService.getDashboard(companyId).subscribe({
+    this.loading.set(true);
+    const stats$ = general
+      ? this.companiesService.getDashboardAggregate()
+      : this.companiesService.getDashboard(companyId!);
+    if (companyId || general) {
+      stats$.subscribe({
         next: (data) => {
           this.stats.set(data);
           this.loading.set(false);
@@ -89,6 +105,7 @@ export class DashboardComponent implements OnInit {
     }
 
     // Load my tasks
+    this.myTasksLoading.set(true);
     this.tasksService.getMyTasks(companyId).subscribe({
       next: (tasks) => {
         this.myTasks.set(tasks);
@@ -97,7 +114,7 @@ export class DashboardComponent implements OnInit {
       error: () => this.myTasksLoading.set(false),
     });
 
-    // Load top insights
+    // Load top insights (por empresa — em Geral sem filtro, seção fica de fora)
     if (companyId) {
       this.insightsSvc.list(companyId).subscribe({
         next: (res: any) => {
@@ -105,7 +122,14 @@ export class DashboardComponent implements OnInit {
           this.topInsights.set(list.filter(i => i.severity === 'CRITICAL' || i.severity === 'HIGH').slice(0, 3));
         },
       });
+    } else {
+      this.topInsights.set([]);
     }
+  }
+
+  onCompanyFilter(companyId?: string) {
+    this.companyFilter.set(companyId);
+    this.loadAll();
   }
 
   // ── Helpers ──────────────────────────────────────────────────────────────

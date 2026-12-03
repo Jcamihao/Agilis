@@ -16,6 +16,9 @@ import { CalendarModule } from './calendar/calendar.module';
 import { AttachmentsModule } from './attachments/attachments.module';
 // V3
 import { ReportsModule } from './reports/reports.module';
+import { TaskImportsModule } from './task-imports/task-imports.module';
+import { MetricsModule } from './metrics/metrics.module';
+import { MlModule } from './ml/ml.module';
 import { AiModule } from './ai/ai.module';
 import { InsightsModule } from './insights/insights.module';
 import { SprintsModule } from './sprints/sprints.module';
@@ -50,6 +53,9 @@ import { TelemetryModule } from './telemetry/telemetry.module';
     CalendarModule,
     AttachmentsModule,
     ReportsModule,
+    TaskImportsModule,
+    MetricsModule,
+    MlModule,
     AiModule,
     InsightsModule,
     SprintsModule,

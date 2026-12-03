@@ -54,11 +54,39 @@
                    style="background: rgb(var(--p-200));">
                 {{ company.name.charAt(0) }}
               </div>
-              <button (click)="openEdit(company)"
-                      class="p-1 rounded-lg transition-colors"
-                      style="color: rgb(var(--c-500));">
-                <span class="material-symbols-rounded" style="font-size:20px;">more_horiz</span>
-              </button>
+              <div class="relative">
+                <button (click)="toggleMenu(company.id, $event)"
+                        class="p-1 rounded-lg transition-colors"
+                        style="color: rgb(var(--c-500));">
+                  <span class="material-symbols-rounded" style="font-size:20px;">more_horiz</span>
+                </button>
+                @if (menuFor() === company.id) {
+                  <div class="absolute right-0 top-full mt-1 w-44 bg-[rgb(var(--c-surface))] rounded-xl shadow-xl border border-[--border] z-20 overflow-hidden animate-scale-in"
+                       (click)="$event.stopPropagation()">
+                    <div class="p-1.5">
+                      <button (click)="menuFor.set(null); openEdit(company)"
+                              class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-[rgb(var(--c-surface-2))] transition-colors text-left"
+                              style="color: rgb(var(--c-text));">
+                        <span class="material-symbols-rounded text-sm">edit</span> Editar
+                      </button>
+                      @if (!active.isCurrent(company.id)) {
+                        <button (click)="useAsActive(company)"
+                                class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-[rgb(var(--c-surface-2))] transition-colors text-left"
+                                style="color: rgb(var(--c-text));">
+                          <span class="material-symbols-rounded text-sm">swap_horiz</span> Usar esta empresa
+                        </button>
+                      }
+                      @if (isOwner(company.id)) {
+                        <button (click)="menuFor.set(null); openDelete(company)"
+                                class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-red-50 transition-colors text-left"
+                                style="color: rgb(185 28 28);">
+                          <span class="material-symbols-rounded text-sm">delete_forever</span> Excluir empresa
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
             </div>
 
             <!-- Name + slug -->
@@ -80,7 +108,11 @@
             <!-- Footer -->
             <div class="flex items-center justify-between pt-4 mt-auto"
                  style="border-top: 1px solid rgb(var(--c-border) / 0.2);">
-              <span class="ag-badge ag-badge--success">Ativa</span>
+              @if (active.isCurrent(company.id)) {
+                <span class="ag-badge ag-badge--primary">Em uso</span>
+              } @else {
+                <span class="ag-badge ag-badge--neutral">Inativa nesta sessão</span>
+              }
               <button (click)="openManage(company)"
                       class="text-[13px] font-semibold transition-colors"
                       style="color: rgb(var(--c-text));">
@@ -231,6 +263,49 @@
               <p class="text-[11px]" style="color:rgb(var(--c-500));">Ver todos os projetos</p>
             </div>
             <span class="material-symbols-rounded ml-auto" style="color:rgb(var(--c-600));">chevron_right</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── Delete Company Modal (confirmação digitando o nome) ──────────── -->
+@if (showDeleteModal() && deletingCompany()) {
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
+       (click)="!deleting() && showDeleteModal.set(false)">
+    <div class="bg-[rgb(var(--c-surface))] rounded-2xl w-full max-w-md animate-scale-in"
+         style="box-shadow: 0 20px 40px rgba(0,0,0,0.15);" (click)="$event.stopPropagation()">
+      <div class="flex items-center justify-between p-6 border-b border-b-[rgb(var(--c-border) / 0.07)]">
+        <h2 class="text-[15px] font-semibold tracking-[-0.02em]" style="color: rgb(185 28 28);">Excluir empresa</h2>
+        <button (click)="showDeleteModal.set(false)" [disabled]="deleting()"
+                class="p-2 rounded-full hover:bg-black/5 transition-colors" style="color:rgb(var(--c-500));">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-[13px] leading-relaxed" style="color: rgb(var(--c-text));">
+          Você está prestes a excluir <strong>{{ deletingCompany()!.name }}</strong> e todos os dados dela:
+          projetos, tarefas, comentários, anexos, equipes, convites, notificações e histórico de IA.
+        </p>
+        <p class="text-[12px] leading-relaxed" style="color: rgb(var(--c-500));">
+          As pessoas continuam existindo no Agilis e perdem só esta empresa.
+          <strong style="color: rgb(185 28 28);">Não há como desfazer.</strong>
+        </p>
+        <div>
+          <label class="ag-label ag-label--required">Digite o nome da empresa para confirmar</label>
+          <input type="text" [formControl]="deleteConfirm" [disabled]="deleting()"
+                 [placeholder]="deletingCompany()!.name" class="ag-input">
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" (click)="showDeleteModal.set(false)" [disabled]="deleting()"
+                  class="flex-1 ag-btn ag-btn--secondary justify-center">Cancelar</button>
+          <button type="button" (click)="confirmDelete()"
+                  [disabled]="deleting() || !deleteNameMatches"
+                  class="flex-1 ag-btn ag-btn--danger justify-center">
+            @if (deleting()) { <div class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></div> }
+            Excluir para sempre
           </button>
         </div>
       </div>
