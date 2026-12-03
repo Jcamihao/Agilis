@@ -252,7 +252,7 @@ export class TasksService {
       include: { project: true },
     });
     if (!task) throw new NotFoundException('Tarefa não encontrada');
-    await this.checkCompanyAccess(task.project.companyId, userId);
+    await this.checkMovePermission(task, userId);
 
     const updated = await this.prisma.task.update({
       where: { id },
@@ -418,6 +418,26 @@ export class TasksService {
   private async checkCompanyAccess(companyId: string, userId: string) {
     const membership = await this.prisma.userCompany.findFirst({ where: { companyId, userId } });
     if (!membership) throw new ForbiddenException('Sem acesso a esta tarefa');
+  }
+
+  /**
+   * D18 no backend (decisão do dono em 2026-12-03): OWNER/ADMIN movem qualquer tarefa da
+   * empresa; MEMBER só as que é responsável ou criou. Vale para os DOIS kanbans — o
+   * `PATCH /tasks/:id/move` é compartilhado com o Kanban do projeto, e o dono escolheu
+   * alinhar o backend ao travamento que o front do Kanban da equipe já fazia desde a F9.
+   */
+  private async checkMovePermission(
+    task: { assigneeId: string | null; creatorId: string; project: { companyId: string } },
+    userId: string,
+  ) {
+    const membership = await this.prisma.userCompany.findFirst({
+      where: { companyId: task.project.companyId, userId },
+      select: { role: true },
+    });
+    if (!membership) throw new ForbiddenException('Sem acesso a esta tarefa');
+    if (membership.role === 'OWNER' || membership.role === 'ADMIN') return;
+    if (task.assigneeId === userId || task.creatorId === userId) return;
+    throw new ForbiddenException('Você só pode mover tarefas que são suas ou que você criou');
   }
 
   private async createActivity(
